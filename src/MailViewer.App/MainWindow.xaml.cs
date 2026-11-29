@@ -676,6 +676,15 @@ public partial class MainWindow : Window
             e.Handled = true;
             ReturnToEvidence(this, new RoutedEventArgs());
         }
+        else if (modifiers == ModifierKeys.Control && e.Key is Key.PageUp or Key.PageDown &&
+                 RawTab.IsVisible && DetailTabs.SelectedItem == RawTab)
+        {
+            e.Handled = true;
+            if (e.Key == Key.PageUp && RawPreviousButton.IsEnabled)
+                PreviousRawPage(sender, e);
+            else if (e.Key == Key.PageDown && RawNextButton.IsEnabled)
+                NextRawPage(sender, e);
+        }
         else if (e.Key == Key.O && (modifiers == ModifierKeys.Control || modifiers == (ModifierKeys.Control | ModifierKeys.Shift)))
         {
             e.Handled = true;

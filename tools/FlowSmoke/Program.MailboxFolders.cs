@@ -6,7 +6,9 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
+using JournalDesk;
 using MailViewer.App;
 using MailViewer.Core;
 
@@ -21,6 +23,7 @@ public static partial class Program
         Directory.CreateDirectory(branch);
         string outside = Path.Combine(output, "outside.eml");
         WriteSample(outside, "Separate file");
+        File.AppendAllLines(outside, Enumerable.Repeat(new string('a', 76), 64));
         WriteSample(Path.Combine(root, "root.eml"), "At the root");
         WriteSample(Path.Combine(branch, "one.eml"), "November first");
         WriteSample(Path.Combine(branch, "two.eml"), "November second");
@@ -157,6 +160,25 @@ public static partial class Program
         Require(MainWindow.GetMailboxCount(FindFolderRow(branch)) == "[3]" &&
             grid.Items.Cast<object>().Any(item => RecordFromRow(item).SourcePath == newPath),
             "Adding a third descendant did not update the selected scope and count.");
+        all.IsChecked = true;
+        all.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, all));
+        await WaitFor(() => grid.Items.Count == 5 && !busy.IsEnabled, "all mail after append");
+        grid.SelectedItem = grid.Items.Cast<object>().Single(item => RecordFromRow(item).SourcePath == outside);
+        var rawTab = Field<TabItem>(window, "RawTab");
+        Field<TabControl>(window, "DetailTabs").SelectedItem = rawTab;
+        var hex = Field<HexEvidenceView>(window, "RawBytesBox");
+        var next = Field<Button>(window, "RawNextButton");
+        await WaitFor(() => hex.ByteCount == 4096 && next.IsEnabled, "first page of a two-page message");
+        PressRawPageShortcut(Key.PageUp);
+        Require(hex.BaseOffset == 0, "The shortcut moved before the first page.");
+        PressRawPageShortcut(Key.PageDown);
+        await WaitFor(() => hex.BaseOffset == 4096 && !next.IsEnabled, "last page of the source");
+        PressRawPageShortcut(Key.PageDown);
+        Require(hex.BaseOffset == 4096, "The shortcut moved beyond the last page.");
+        PressRawPageShortcut(Key.PageUp);
+        await WaitFor(() => hex.BaseOffset == 0 && next.IsEnabled, "return to the first source page");
+        Capture(window, output, "source-page-shortcut.png");
+
         File.WriteAllText(Path.Combine(output, "flow-result.json"), JsonSerializer.Serialize(new
         {
             MiddleFolderCount = 2, AppendedFolderCount = 3, FilterGapDip = gap,
@@ -164,6 +186,17 @@ public static partial class Program
             OneLevel = true, SidebarButtonOnLeft = true, ChevronSettles = true
         }));
         window.Close();
+
+        void PressRawPageShortcut(Key key)
+        {
+            WithMenuModifier(0xA2, () =>
+            {
+                var shortcut = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(hex),
+                    Environment.TickCount, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+                hex.RaiseEvent(shortcut);
+                Require(shortcut.Handled, $"Ctrl+{key} was not handled in the raw tab.");
+            });
+        }
 
         TreeViewItem FindFolderRow(string path)
         {
