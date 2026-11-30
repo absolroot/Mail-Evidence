@@ -178,6 +178,45 @@ public static partial class Program
         PressRawPageShortcut(Key.PageUp);
         await WaitFor(() => hex.BaseOffset == 0 && next.IsEnabled, "return to the first source page");
         Capture(window, output, "source-page-shortcut.png");
+        long last = new FileInfo(outside).Length - 1;
+        Require(hex.TryGoToOffset(last.ToString(System.Globalization.CultureInfo.InvariantCulture)) &&
+            hex.BaseOffset == 4096 && hex.BaseOffset + hex.SelectedOffset == last &&
+            hex.SelectedRangeText == $"0x{last:X} + 1 B",
+            "Decimal navigation did not select and describe the source's last byte.");
+        Require(!hex.TryGoToOffset($"0x{last + 1:X}") && hex.BaseOffset + hex.SelectedOffset == last,
+            "An out-of-range offset changed the current byte.");
+        Require(hex.TryGoToOffset("0x0") && hex.BaseOffset == 0 && hex.SelectedOffset == 0,
+            "Hexadecimal navigation did not return to the first source byte.");
+
+        var hexBody = FindVisualDescendant<HexStrip>(hex, "HexByteGrid")
+            ?? throw new InvalidOperationException("Missing source byte grid.");
+        var jump = hexBody.ContextMenu.Items.OfType<MenuItem>().Single(item => item.InputGestureText == "Ctrl+G");
+        var exerciseDialog = window.Dispatcher.InvokeAsync(async () =>
+        {
+            var dialog = window.OwnedWindows.OfType<Window>().Single(owned => owned.IsVisible);
+            try
+            {
+                var panel = (StackPanel)dialog.Content;
+                var input = panel.Children.OfType<TextBox>().Single();
+                var go = panel.Children.OfType<StackPanel>().Single().Children.OfType<Button>().Single(button => button.IsDefault);
+                input.Text = "0xFFFFFFFFFFFFFFFF";
+                go.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, go));
+                Require(dialog.IsVisible && panel.Children.OfType<TextBlock>().Last().Text.Length > 0,
+                    "The offset dialog did not show an error for an invalid offset.");
+                await Idle();
+                input.Text = $"0x{last:X}";
+                go.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, go));
+                Require(!dialog.IsVisible, "A valid offset did not close the dialog.");
+            }
+            finally
+            {
+                if (dialog.IsVisible)
+                    dialog.Close();
+            }
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        jump.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, jump));
+        await exerciseDialog.Task.Unwrap();
+        Require(hex.BaseOffset + hex.SelectedOffset == last, "The offset dialog did not select the requested byte.");
 
         File.WriteAllText(Path.Combine(output, "flow-result.json"), JsonSerializer.Serialize(new
         {

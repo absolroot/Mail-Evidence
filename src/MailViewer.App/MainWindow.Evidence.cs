@@ -501,7 +501,16 @@ public partial class MainWindow
         RawBytesBox.ClearView(hint);
     }
 
-    private void ShowRawPage()
+    private bool NavigateRawOffset(long offset)
+    {
+        if (offset < _rawRange.Offset || offset >= _rawRange.End || !CanChooseSources)
+            return false;
+        _rawPage = (offset - _rawRange.Offset) / RawPageBytes * RawPageBytes;
+        ShowRawPage(offset);
+        return RawBytesBox.ByteCount > 0 && RawBytesBox.BaseOffset + RawBytesBox.SelectedOffset == offset;
+    }
+
+    private void ShowRawPage(long? selectedOffset = null)
     {
         if (_session is not { } session || (_rawSourceRecord ?? _activeRow?.Record) is not { } record) return;
         var page = new ByteRange(checked(_rawRange.Offset + _rawPage), Math.Min(RawPageBytes, _rawRange.Length - _rawPage));
@@ -532,7 +541,10 @@ public partial class MainWindow
                 else if (_rawAttachmentBoundary?.Kind == AttachmentBoundaryKind.MissingEnd && finding.Offset == page.End)
                     cursor = bytes.Length - 1;
             }
+            if (selectedOffset is { } offset)
+                cursor = (int)(offset - page.Offset);
             RawBytesBox.ShowBytes(bytes, page.Offset, fields, cursor);
+            RawBytesBox.NavigateSourceOffset = NavigateRawOffset;
             RefreshRawLabels(record, page);
         }
         catch (Exception error) when (IsExpected(error))

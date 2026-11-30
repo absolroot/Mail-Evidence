@@ -31,6 +31,10 @@ public partial class HexEvidenceView : UserControl
         get; private set;
     }
     public string AddressLabel { get; set; } = L.T("원본 내 위치", "Source offset");
+    internal Func<long, bool>? NavigateSourceOffset
+    {
+        get; set;
+    }
     public int ByteCount => bytes.Length;
     public int SelectedOffset { get; private set; } = -1;
     public int SelectionStart => Math.Min(anchor, SelectedOffset);
@@ -356,6 +360,10 @@ public partial class HexEvidenceView : UserControl
         contextOffset = offset;
         contextField = fields.FirstOrDefault(f => offset >= f.Start && offset - f.Start < f.Length);
         CopyAddressItem.Header = L.T("{0} 복사 (0x{1:X})", "Copy {0} (0x{1:X})", AddressLabel, BaseOffset + offset);
+        CopyDecimalAddressItem.Header = L.T("{0} 10진수로 복사 ({1})", "Copy {0} in decimal ({1})",
+            AddressLabel, DecimalAddress(offset));
+        CopyRangeItem.Header = L.T("선택 범위 복사 (시작 위치 및 길이)", "Copy selection range (offset and length)");
+        GoToOffsetItem.Header = L.T("오프셋으로 이동…", "Go to offset…");
         FieldCopyDivider.Visibility = CopyValueItem.Visibility = CopyFieldItem.Visibility =
             contextField == null ? Visibility.Collapsed : Visibility.Visible;
         if (contextField is { } field)
@@ -380,6 +388,12 @@ public partial class HexEvidenceView : UserControl
         {
             CopySelection(sender, e);
             e.Handled = true;
+            return;
+        }
+        if (modifiers == ModifierKeys.Control && e.Key == Key.G)
+        {
+            e.Handled = true;
+            GoToOffset(sender, e);
             return;
         }
         if (ctrl && e.Key == Key.A)
@@ -449,6 +463,107 @@ public partial class HexEvidenceView : UserControl
         if (contextOffset >= 0)
             PutClipboard($"0x{BaseOffset + contextOffset:X}");
     }
+    private string DecimalAddress(int offset) => (BaseOffset + offset).ToString(CultureInfo.InvariantCulture);
+
+    private void CopyDecimalAddress(object sender, RoutedEventArgs e)
+    {
+        if (contextOffset >= 0)
+            PutClipboard(DecimalAddress(contextOffset));
+    }
+
+    public string SelectedRangeText => SelectionLength == 0 ? "" :
+        FormattableString.Invariant($"0x{BaseOffset + SelectionStart:X} + {SelectionLength} B");
+
+    private void CopyRange(object sender, RoutedEventArgs e)
+    {
+        if (contextOffset >= 0 && SelectionLength > 0)
+            PutClipboard(SelectedRangeText);
+    }
+
+    public bool TryGoToOffset(string input)
+    {
+        ReadOnlySpan<char> text = input.AsSpan().Trim();
+        bool hex = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
+        if (hex)
+            text = text[2..];
+        if (!long.TryParse(text, hex ? NumberStyles.AllowHexSpecifier : NumberStyles.None,
+            CultureInfo.InvariantCulture, out long offset) || offset < 0 || ByteCount == 0)
+            return false;
+        if (offset >= BaseOffset && offset - BaseOffset < ByteCount)
+        {
+            SelectByte((int)(offset - BaseOffset));
+            return true;
+        }
+        return NavigateSourceOffset?.Invoke(offset) == true;
+    }
+
+    private void GoToOffset(object sender, RoutedEventArgs e)
+    {
+        if (SelectedOffset < 0 || Window.GetWindow(this) is not { } owner)
+            return;
+
+        var dialog = new Window
+        {
+            Owner = owner,
+            Title = L.T("오프셋으로 이동", "Go to offset"),
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize,
+            SizeToContent = SizeToContent.Height,
+            Width = 360
+        };
+        dialog.SetResourceReference(BackgroundProperty, "Desk.Canvas");
+        dialog.SetResourceReference(ForegroundProperty, "Desk.Text");
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        var input = new TextBox
+        {
+            Text = FormattableString.Invariant($"0x{BaseOffset + SelectedOffset:X}"),
+            Margin = new Thickness(0, 6, 0, 0)
+        };
+        var label = new TextBlock { Text = AddressLabel };
+        AutomationProperties.SetLabeledBy(input, label);
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+        AutomationProperties.SetLiveSetting(error, AutomationLiveSetting.Polite);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        var go = new Button { Content = L.T("이동", "Go"), IsDefault = true, MinWidth = 72 };
+        var cancel = new Button
+        {
+            Content = L.T("취소", "Cancel"),
+            IsCancel = true,
+            MinWidth = 72,
+            Margin = new Thickness(8, 0, 0, 0)
+        };
+        go.Click += (_, _) =>
+        {
+            if (TryGoToOffset(input.Text))
+                dialog.DialogResult = true;
+            else
+            {
+                error.Text = L.T("범위 안의 10진수 또는 0x로 시작하는 16진수 오프셋을 입력하세요.",
+                    "Enter an offset within range in decimal or hexadecimal with a 0x prefix.");
+                input.Focus();
+                input.SelectAll();
+                if (UIElementAutomationPeer.FromElement(error) is { } peer)
+                    peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            }
+        };
+        dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
+        panel.Children.Add(label);
+        panel.Children.Add(input);
+        panel.Children.Add(error);
+        buttons.Children.Add(go);
+        buttons.Children.Add(cancel);
+        panel.Children.Add(buttons);
+        dialog.Content = panel;
+        dialog.ShowDialog();
+        Body.Focus();
+    }
+
     private void CopySelection(object sender, RoutedEventArgs e)
     {
         if (SelectedOffset >= 0 && (sender is not MenuItem || contextOffset >= 0))

@@ -34,6 +34,9 @@
       <local:HexStrip.ContextMenu>
        <ContextMenu><MenuItem x:Name="CopyBytesItem" InputGestureText="Ctrl+C" Click="CopySelection"/>
         <MenuItem x:Name="CopyAddressItem" Click="CopyAddress"/>
+        <MenuItem x:Name="CopyDecimalAddressItem" Click="CopyDecimalAddress"/>
+        <MenuItem x:Name="CopyRangeItem" Click="CopyRange"/>
+        <MenuItem x:Name="GoToOffsetItem" InputGestureText="Ctrl+G" Click="GoToOffset"/>
         <Separator x:Name="FieldCopyDivider"/>
         <MenuItem x:Name="CopyFieldItem" Click="CopyField"/>
         <MenuItem x:Name="CopyValueItem" Click="CopyFieldValue"/>
