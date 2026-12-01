@@ -31,7 +31,7 @@ public partial class HexEvidenceView : UserControl
         get; private set;
     }
     public string AddressLabel { get; set; } = L.T("원본 내 위치", "Source offset");
-    internal Func<long, bool>? NavigateSourceOffset
+    internal (long First, long Last, Func<long, bool> Navigate)? SourceNavigation
     {
         get; set;
     }
@@ -122,6 +122,7 @@ public partial class HexEvidenceView : UserControl
         bytes = [];
         fields = [];
         BaseOffset = 0;
+        SourceNavigation = null;
         anchor = SelectedOffset = -1;
         SelectedField = null;
         comparisonField = null;
@@ -494,7 +495,18 @@ public partial class HexEvidenceView : UserControl
             SelectByte((int)(offset - BaseOffset));
             return true;
         }
-        return NavigateSourceOffset?.Invoke(offset) == true;
+        return SourceNavigation is { } source && offset >= source.First && offset <= source.Last &&
+            source.Navigate(offset);
+    }
+
+    internal string NavigationRangeText
+    {
+        get
+        {
+            long first = SourceNavigation?.First ?? BaseOffset;
+            long last = SourceNavigation?.Last ?? (BaseOffset + (ByteCount - 1));
+            return L.T("이동 범위 0x{0:X}–0x{1:X}", "Available offsets 0x{0:X}–0x{1:X}", first, last);
+        }
     }
 
     private void GoToOffset(object sender, RoutedEventArgs e)
@@ -554,6 +566,7 @@ public partial class HexEvidenceView : UserControl
         };
         dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
         panel.Children.Add(label);
+        panel.Children.Add(new TextBlock { Text = NavigationRangeText, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(input);
         panel.Children.Add(error);
         buttons.Children.Add(go);

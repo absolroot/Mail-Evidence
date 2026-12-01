@@ -544,7 +544,7 @@ public partial class MainWindow
             if (selectedOffset is { } offset)
                 cursor = (int)(offset - page.Offset);
             RawBytesBox.ShowBytes(bytes, page.Offset, fields, cursor);
-            RawBytesBox.NavigateSourceOffset = NavigateRawOffset;
+            RawBytesBox.SourceNavigation = (_rawRange.Offset, _rawRange.End - 1, NavigateRawOffset);
             RefreshRawLabels(record, page);
         }
         catch (Exception error) when (IsExpected(error))

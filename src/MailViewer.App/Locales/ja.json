@@ -4,6 +4,7 @@
   "Go": "移動",
   "Go to offset": "オフセットへ移動",
   "Go to offset…": "オフセットへ移動…",
+  "Available offsets 0x{0:X}–0x{1:X}": "移動可能な範囲 0x{0:X}–0x{1:X}",
   "Copy selection range (offset and length)": "選択範囲をコピー (開始位置と長さ)",
   "Archive contents": "アーカイブの内容",
   "Preview · first slide": "プレビュー · 最初のスライド",

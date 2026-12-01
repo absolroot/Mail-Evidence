@@ -198,6 +198,8 @@ public static partial class Program
             {
                 var panel = (StackPanel)dialog.Content;
                 var input = panel.Children.OfType<TextBox>().Single();
+                Require(panel.Children.OfType<TextBlock>().Any(label => label.Text.Contains($"0x0–0x{last:X}", StringComparison.Ordinal)),
+                    "The offset dialog showed a page boundary instead of the full source range.");
                 var go = panel.Children.OfType<StackPanel>().Single().Children.OfType<Button>().Single(button => button.IsDefault);
                 input.Text = "0xFFFFFFFFFFFFFFFF";
                 go.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, go));
