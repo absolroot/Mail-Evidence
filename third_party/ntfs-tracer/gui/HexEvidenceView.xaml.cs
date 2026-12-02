@@ -40,6 +40,7 @@ public partial class HexEvidenceView : UserControl
     public int SelectionStart => Math.Min(anchor, SelectedOffset);
     internal int SelectionAnchor => anchor;
     public int SelectionLength => SelectedOffset < 0 ? 0 : Math.Abs(SelectedOffset - anchor) + 1;
+    public string SelectedAscii => SelectionLength == 0 ? "" : HexStrip.AsciiRun(bytes, SelectionStart, SelectionLength);
     public string SelectedHex => SelectionLength == 0 ? "" : HexStrip.HexRun(bytes, SelectionStart, SelectionLength);
     public HexField? SelectedField
     {
@@ -363,6 +364,7 @@ public partial class HexEvidenceView : UserControl
         CopyAddressItem.Header = L.T("{0} 복사 (0x{1:X})", "Copy {0} (0x{1:X})", AddressLabel, BaseOffset + offset);
         CopyDecimalAddressItem.Header = L.T("{0} 10진수로 복사 ({1})", "Copy {0} in decimal ({1})",
             AddressLabel, DecimalAddress(offset));
+        CopyAsciiItem.Header = L.T("선택한 바이트의 ASCII 표시 복사", "Copy ASCII display of selected bytes");
         CopyRangeItem.Header = L.T("선택 범위 복사 (시작 위치 및 길이)", "Copy selection range (offset and length)");
         GoToOffsetItem.Header = L.T("오프셋으로 이동…", "Go to offset…");
         FieldCopyDivider.Visibility = CopyValueItem.Visibility = CopyFieldItem.Visibility =
@@ -474,6 +476,12 @@ public partial class HexEvidenceView : UserControl
 
     public string SelectedRangeText => SelectionLength == 0 ? "" :
         FormattableString.Invariant($"0x{BaseOffset + SelectionStart:X} + {SelectionLength} B");
+
+    private void CopyAscii(object sender, RoutedEventArgs e)
+    {
+        if (contextOffset >= 0 && SelectionLength > 0)
+            PutClipboard(SelectedAscii);
+    }
 
     private void CopyRange(object sender, RoutedEventArgs e)
     {

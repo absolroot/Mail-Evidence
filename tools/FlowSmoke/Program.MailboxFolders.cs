@@ -188,6 +188,13 @@ public static partial class Program
         Require(hex.TryGoToOffset("0x0") && hex.BaseOffset == 0 && hex.SelectedOffset == 0,
             "Hexadecimal navigation did not return to the first source byte.");
 
+        hex.SelectRange(31, 14);
+        string[] hexRows = hex.Text.Split('\n');
+        string expectedAscii = hexRows[0].TrimEnd('\r')[^2..] + hexRows[1].TrimEnd('\r')[^16..];
+        Require(hex.SelectedAscii == expectedAscii && expectedAscii.Contains("..", StringComparison.Ordinal),
+            "ASCII copy differs from the displayed selection spanning the mail header's line ending.");
+        hex.SelectByte(0);
+
         var hexBody = FindVisualDescendant<HexStrip>(hex, "HexByteGrid")
             ?? throw new InvalidOperationException("Missing source byte grid.");
         var jump = hexBody.ContextMenu.Items.OfType<MenuItem>().Single(item => item.InputGestureText == "Ctrl+G");
