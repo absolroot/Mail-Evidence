@@ -1,6 +1,6 @@
 {
   "Copy {0} in decimal ({1})": "{0} を10進数でコピー ({1})",
-  "Enter an offset within range in decimal or hexadecimal with a 0x prefix.": "範囲内のオフセットを10進数または 0x で始まる16進数で入力してください。",
+  "Enter a decimal or 0x offset within range, or paste a copied selection range.": "範囲内の10進数または 0x のオフセットを入力するか、コピーした選択範囲を貼り付けてください。",
   "Go": "移動",
   "Go to offset": "オフセットへ移動",
   "Go to offset…": "オフセットへ移動…",

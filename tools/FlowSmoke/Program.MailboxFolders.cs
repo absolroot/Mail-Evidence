@@ -213,7 +213,7 @@ public static partial class Program
                 Require(dialog.IsVisible && panel.Children.OfType<TextBlock>().Last().Text.Length > 0,
                     "The offset dialog did not show an error for an invalid offset.");
                 await Idle();
-                input.Text = $"0x{last:X}";
+                input.Text = $"0x{last - 1:X} + 2 B";
                 go.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, go));
                 Require(!dialog.IsVisible, "A valid offset did not close the dialog.");
             }
@@ -225,7 +225,8 @@ public static partial class Program
         }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         jump.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, jump));
         await exerciseDialog.Task.Unwrap();
-        Require(hex.BaseOffset + hex.SelectedOffset == last, "The offset dialog did not select the requested byte.");
+        Require(hex.BaseOffset + hex.SelectedOffset == last - 1 && hex.SelectionLength == 1,
+            "The offset dialog did not move to the start of the pasted range on the next page.");
 
         File.WriteAllText(Path.Combine(output, "flow-result.json"), JsonSerializer.Serialize(new
         {

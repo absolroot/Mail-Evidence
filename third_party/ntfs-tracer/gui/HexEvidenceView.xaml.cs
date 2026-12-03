@@ -492,11 +492,22 @@ public partial class HexEvidenceView : UserControl
     public bool TryGoToOffset(string input)
     {
         ReadOnlySpan<char> text = input.AsSpan().Trim();
+        int separator = text.IndexOf('+');
+        long length = 1;
+        if (separator >= 0)
+        {
+            ReadOnlySpan<char> suffix = text[(separator + 1)..].Trim();
+            if (!suffix.EndsWith(" B", StringComparison.Ordinal) ||
+                !long.TryParse(suffix[..^2], NumberStyles.None, CultureInfo.InvariantCulture, out length) || length <= 0)
+                return false;
+            text = text[..separator].TrimEnd();
+        }
+
         bool hex = text.StartsWith("0x", StringComparison.OrdinalIgnoreCase);
         if (hex)
             text = text[2..];
         if (!long.TryParse(text, hex ? NumberStyles.AllowHexSpecifier : NumberStyles.None,
-            CultureInfo.InvariantCulture, out long offset) || offset < 0 || ByteCount == 0)
+            CultureInfo.InvariantCulture, out long offset) || offset < 0 || offset > long.MaxValue - (length - 1) || ByteCount == 0)
             return false;
         if (offset >= BaseOffset && offset - BaseOffset < ByteCount)
         {
@@ -564,8 +575,8 @@ public partial class HexEvidenceView : UserControl
                 dialog.DialogResult = true;
             else
             {
-                error.Text = L.T("범위 안의 10진수 또는 0x로 시작하는 16진수 오프셋을 입력하세요.",
-                    "Enter an offset within range in decimal or hexadecimal with a 0x prefix.");
+                error.Text = L.T("이동 범위 안의 10진수 또는 0x 오프셋을 입력하거나, 복사한 선택 범위를 붙여넣으세요.",
+                    "Enter a decimal or 0x offset within range, or paste a copied selection range.");
                 input.Focus();
                 input.SelectAll();
                 if (UIElementAutomationPeer.FromElement(error) is { } peer)
