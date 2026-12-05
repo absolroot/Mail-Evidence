@@ -702,9 +702,12 @@
                                     </DataGridTemplateColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
-                                <TextBlock x:Name="EmptyResultsHint" Text="검색 결과가 없습니다." Visibility="Collapsed"
-                                           Margin="12,24,12,0" VerticalAlignment="Top" HorizontalAlignment="Center"
-                                           Style="{StaticResource Desk.StatusText}" AutomationProperties.LiveSetting="Polite" IsHitTestVisible="False"/>
+                                <StackPanel Margin="12,24,12,0" VerticalAlignment="Top" HorizontalAlignment="Center">
+                                    <TextBlock x:Name="EmptyResultsHint" Text="검색 결과가 없습니다." Visibility="Collapsed"
+                                               Style="{StaticResource Desk.StatusText}" AutomationProperties.LiveSetting="Polite" IsHitTestVisible="False"/>
+                                    <Button x:Name="EmptyResultsClearSearch" Content="검색어 지우기" Click="ClearSearchQuery"
+                                            Style="{StaticResource QuietAction}" HorizontalAlignment="Center" Margin="0,4,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
                             </Grid>
                         </DockPanel>
                             <Border x:Name="FilterOptions" Visibility="Collapsed">

@@ -100,6 +100,14 @@ public static partial class Program
         await WaitFor(() => query.Text.Length == 0 && middle.IsSelected && grid.Items.Count == 2,
             "Escape clears the query without changing folder scope");
 
+        query.Text = "NO_MATCH_IN_THIS_FOLDER";
+        var emptyClear = Field<Button>(window, "EmptyResultsClearSearch");
+        await WaitFor(() => grid.Items.Count == 0 && emptyClear.IsVisible, "empty results offer to clear the query");
+        Capture(window, output, "empty-results-clear-search.png");
+        Click(window, "EmptyResultsClearSearch");
+        await WaitFor(() => grid.Items.Count == 2 && middle.IsSelected && !emptyClear.IsVisible,
+            "clearing from the empty state restores the selected folder");
+
         var exported = await Export(window, "ExportSearchButton", output, ExportKind.Csv);
         Require(File.ReadAllLines(Path.Combine(exported, "messages.csv")).Length == 3,
             "The saved results include mail outside the folder.");

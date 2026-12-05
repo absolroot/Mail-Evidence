@@ -377,9 +377,14 @@ public partial class MainWindow : Window
     {
         if (_result is not { } result) return;
         EmptyResultsHint.Visibility = result.Hits.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyResultsHint.Text = _appliedRequest.BookmarkRecordIds is not null && _loadedBookmarkCount == 0
+        bool noBookmarks = _appliedRequest.BookmarkRecordIds is not null && _loadedBookmarkCount == 0;
+        bool noAnomalies = _appliedRequest.AnomaliesOnly && _session?.AnomalousMailCount == 0;
+        EmptyResultsClearSearch.Visibility = result.Hits.Count == 0 && !noBookmarks && !noAnomalies &&
+            _appliedRequest.Query.Length > 0 && SearchQueryBox.Text.Trim() == _appliedRequest.Query
+            ? Visibility.Visible : Visibility.Collapsed;
+        EmptyResultsHint.Text = noBookmarks
             ? L("현재 열린 자료에서 북마크한 메일이 없습니다.", "There are no bookmarked messages in the open sources.")
-            : _appliedRequest.AnomaliesOnly && _session?.AnomalousMailCount == 0
+            : noAnomalies
             ? L("확인한 자료에서 이상 징후가 있는 메일을 찾지 못했습니다.", "No messages with anomalies were found in the examined sources.")
             : L("검색 결과가 없습니다.", "No matching messages.");
         SearchRequest request = _appliedRequest;
