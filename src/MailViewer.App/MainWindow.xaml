@@ -1140,10 +1140,12 @@
                                                 Margin="0,0,6,0" AutomationProperties.AutomationId="RawBackButton"/>
                                         <StackPanel x:Name="RawPager" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
                                             <Button x:Name="RawPreviousButton" AutomationProperties.AcceleratorKey="Ctrl+Page Up" Content="이전 구간" Style="{StaticResource IconAction}"
+                                                    ToolTip="이전 구간 (Ctrl+Page Up)" ToolTipService.ShowsToolTipOnKeyboardFocus="True"
                                                     Tag="{StaticResource Lucide.ChevronLeft}" Click="PreviousRawPage"/>
                                             <TextBlock x:Name="RawPageIndicator" Style="{StaticResource Desk.StatusText}" MinWidth="32"
                                                        TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
                                             <Button x:Name="RawNextButton" AutomationProperties.AcceleratorKey="Ctrl+Page Down" Content="다음 구간" Style="{StaticResource IconAction}"
+                                                    ToolTip="다음 구간 (Ctrl+Page Down)" ToolTipService.ShowsToolTipOnKeyboardFocus="True"
                                                     Tag="{StaticResource Lucide.ChevronRight}" Click="NextRawPage"/>
                                         </StackPanel>
                                         <Button x:Name="RawMessageButton" DockPanel.Dock="Right" Style="{StaticResource QuietAction}"

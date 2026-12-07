@@ -177,6 +177,12 @@ public static partial class Program
         var hex = Field<HexEvidenceView>(window, "RawBytesBox");
         var next = Field<Button>(window, "RawNextButton");
         await WaitFor(() => hex.ByteCount == 4096 && next.IsEnabled, "first page of a two-page message");
+        var previous = Field<Button>(window, "RawPreviousButton");
+        Require(previous.ToolTip is string previousTip && previousTip.Contains("Ctrl+Page Up", StringComparison.Ordinal) &&
+            next.ToolTip is string nextTip && nextTip.Contains("Ctrl+Page Down", StringComparison.Ordinal) &&
+            ToolTipService.GetShowsToolTipOnKeyboardFocus(previous) == true &&
+            ToolTipService.GetShowsToolTipOnKeyboardFocus(next) == true,
+            "The raw-page controls do not expose their shortcuts on keyboard focus.");
         PressRawPageShortcut(Key.PageUp);
         Require(hex.BaseOffset == 0, "The shortcut moved before the first page.");
         PressRawPageShortcut(Key.PageDown);
