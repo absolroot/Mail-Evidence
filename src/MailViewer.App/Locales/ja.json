@@ -1,4 +1,7 @@
 {
+  "Open saved folder": "保存フォルダーを開く",
+  "The saved folder could not be found.": "保存フォルダーが見つかりませんでした。",
+  "Could not open the saved folder.": "保存フォルダーを開けませんでした。",
   "Copy {0} in decimal ({1})": "{0} を10進数でコピー ({1})",
   "Enter a decimal or 0x offset within range, or paste a copied selection range.": "範囲内の10進数または 0x のオフセットを入力するか、コピーした選択範囲を貼り付けてください。",
   "Go": "移動",

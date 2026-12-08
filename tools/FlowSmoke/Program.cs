@@ -614,6 +614,10 @@ public static partial class Program
         string[] NewPackages() => Directory.EnumerateDirectories(output, "mail-evidence-*").Where(x => !before.Contains(x)).ToArray();
         var verify = Field<Button>(window, "VerifyExportButton");
         await WaitFor(() => NewPackages().Length == 1 && verify.IsEnabled && verify.IsVisible, "출력 파일 저장");
+        var openFolder = Field<Button>(window, "OpenExportFolderButton");
+        Require(openFolder.IsVisible && openFolder.IsEnabled &&
+            string.Equals(openFolder.ToolTip as string, NewPackages().Single(), StringComparison.OrdinalIgnoreCase),
+            "The open-folder action does not identify the exported package.");
         Click(window, "VerifyExportButton");
         var report = Field<TextBox>(window, "ExportReportBox");
         await WaitFor(() => !Field<Button>(window, "CancelWorkButton").IsEnabled &&

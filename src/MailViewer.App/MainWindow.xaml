@@ -1442,6 +1442,9 @@
                                     Tag="{StaticResource Lucide.Back}" Click="ReturnToSearch" Style="{StaticResource QuietAction}"
                                     AutomationProperties.AutomationId="ReturnToSearchButton"/>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="OpenExportFolderButton" Content="저장 폴더 열기" Tag="{StaticResource Lucide.Folder}"
+                                        Click="OpenExportFolder" Style="{StaticResource QuietAction}" Margin="0,0,4,0"
+                                        AutomationProperties.AutomationId="OpenExportFolderButton" Visibility="Collapsed"/>
                                 <Button x:Name="VerifyExportButton" Content="결과 다시 검증" Tag="&#xE72C;" Click="VerifyExport" Style="{StaticResource QuietAction}"
                                         AutomationProperties.AutomationId="VerifyExportButton" Visibility="Collapsed"/>
                                 <Button x:Name="SaveExportButton" Content="저장" Tag="&#xE74E;" Click="SaveExport" Style="{StaticResource PrimaryFormAction}"

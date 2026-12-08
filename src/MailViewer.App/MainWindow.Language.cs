@@ -130,6 +130,7 @@ public partial class MainWindow
         ["내보내기 대상 및 검증 결과"] = "Export scope and verification results",
         ["저장"] = "Save",
         ["결과 다시 검증"] = "Verify saved files",
+        ["저장 폴더 열기"] = "Open saved folder",
         ["검색 결과로 돌아가기"] = "Return to search",
         ["분석할 메일 파일을 선택하세요."] = "Choose mail files to analyze.",
         ["검색 결과가 없습니다."] = "No results.",

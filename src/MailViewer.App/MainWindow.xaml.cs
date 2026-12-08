@@ -622,6 +622,9 @@ public partial class MainWindow : Window
             AutomationProperties.SetName(RawBackButton, description);
         }
         SaveExportButton.IsEnabled = _work is null && _pendingExport is not null && _exportResult is null;
+        OpenExportFolderButton.Visibility = _exportResult is null ? Visibility.Collapsed : Visibility.Visible;
+        OpenExportFolderButton.IsEnabled = _work is null && _exportResult is not null;
+        OpenExportFolderButton.ToolTip = _exportResult?.PackageDirectory;
         VerifyExportButton.IsEnabled = _work is null && _exportResult is not null;
         ReturnToSearchButton.IsEnabled = _work is null;
     }

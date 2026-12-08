@@ -268,6 +268,26 @@ public partial class MainWindow
         if (_exportResult is not null) VerifyExportButton.Focus();
     }
 
+    private void OpenExportFolder(object sender, RoutedEventArgs e)
+    {
+        if (_work is not null || _exportResult is not { } result) return;
+        try
+        {
+            if (!Directory.Exists(result.PackageDirectory))
+            {
+                WorkStatus.Text = L("저장 폴더를 찾을 수 없습니다.", "The saved folder could not be found.");
+                return;
+            }
+
+            using var process = System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo(result.PackageDirectory) { UseShellExecute = true });
+        }
+        catch (Exception error) when (error is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            WorkStatus.Text = L("저장 폴더를 열지 못했습니다.", "Could not open the saved folder.");
+        }
+    }
+
     private async void VerifyExport(object sender, RoutedEventArgs e)
     {
         if (_work is not null || _exportResult is not { } result) return;
