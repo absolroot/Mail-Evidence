@@ -610,6 +610,8 @@ public static partial class Program
             if (!File.Exists(Path.Combine(output, "14-export-plan.png")))
                 Capture(window, output, "14-export-plan.png");
         }
+        var copyPath = Field<Button>(window, "CopyExportPathButton");
+        Require(!copyPath.IsVisible, "Copy path is available before the export has succeeded.");
         Click(window, "SaveExportButton");
         string[] NewPackages() => Directory.EnumerateDirectories(output, "mail-evidence-*").Where(x => !before.Contains(x)).ToArray();
         var verify = Field<Button>(window, "VerifyExportButton");
@@ -618,6 +620,9 @@ public static partial class Program
         Require(openFolder.IsVisible && openFolder.IsEnabled &&
             string.Equals(openFolder.ToolTip as string, NewPackages().Single(), StringComparison.OrdinalIgnoreCase),
             "The open-folder action does not identify the exported package.");
+        Require(copyPath.IsVisible && copyPath.IsEnabled &&
+            string.Equals(copyPath.ToolTip as string, NewPackages().Single(), StringComparison.Ordinal),
+            "The copy-path action does not identify the current package's full path.");
         Click(window, "VerifyExportButton");
         var report = Field<TextBox>(window, "ExportReportBox");
         await WaitFor(() => !Field<Button>(window, "CancelWorkButton").IsEnabled &&

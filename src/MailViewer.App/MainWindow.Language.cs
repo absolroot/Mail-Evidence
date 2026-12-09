@@ -131,6 +131,7 @@ public partial class MainWindow
         ["저장"] = "Save",
         ["결과 다시 검증"] = "Verify saved files",
         ["저장 폴더 열기"] = "Open saved folder",
+        ["저장 경로 복사"] = "Copy saved path",
         ["검색 결과로 돌아가기"] = "Return to search",
         ["분석할 메일 파일을 선택하세요."] = "Choose mail files to analyze.",
         ["검색 결과가 없습니다."] = "No results.",

@@ -1441,15 +1441,18 @@
                             <Button x:Name="ReturnToSearchButton" DockPanel.Dock="Left" Content="검색 결과로 돌아가기"
                                     Tag="{StaticResource Lucide.Back}" Click="ReturnToSearch" Style="{StaticResource QuietAction}"
                                     AutomationProperties.AutomationId="ReturnToSearchButton"/>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
                                 <Button x:Name="OpenExportFolderButton" Content="저장 폴더 열기" Tag="{StaticResource Lucide.Folder}"
                                         Click="OpenExportFolder" Style="{StaticResource QuietAction}" Margin="0,0,4,0"
                                         AutomationProperties.AutomationId="OpenExportFolderButton" Visibility="Collapsed"/>
+                                <Button x:Name="CopyExportPathButton" Content="저장 경로 복사" Tag="&#xE8C8;"
+                                        Click="CopyExportPath" Style="{StaticResource QuietAction}" Margin="0,0,4,0"
+                                        AutomationProperties.AutomationId="CopyExportPathButton" Visibility="Collapsed"/>
                                 <Button x:Name="VerifyExportButton" Content="결과 다시 검증" Tag="&#xE72C;" Click="VerifyExport" Style="{StaticResource QuietAction}"
                                         AutomationProperties.AutomationId="VerifyExportButton" Visibility="Collapsed"/>
                                 <Button x:Name="SaveExportButton" Content="저장" Tag="&#xE74E;" Click="SaveExport" Style="{StaticResource PrimaryFormAction}"
                                         AutomationProperties.AutomationId="SaveExportButton"/>
-                            </StackPanel>
+                            </WrapPanel>
                         </DockPanel>
                         <Border MaxHeight="424" MinHeight="104" Style="{StaticResource Desk.SettingsSurface}">
                             <desk:CopyText x:Name="ExportReportBox" Style="{StaticResource CopyField}" Template="{StaticResource Desk.CopyDocument}" Padding="10,8,16,8"

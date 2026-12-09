@@ -268,6 +268,12 @@ public partial class MainWindow
         if (_exportResult is not null) VerifyExportButton.Focus();
     }
 
+    private void CopyExportPath(object sender, RoutedEventArgs e)
+    {
+        if (_work is null && _exportResult is { } result)
+            CopyEvidenceText(result.PackageDirectory);
+    }
+
     private void OpenExportFolder(object sender, RoutedEventArgs e)
     {
         if (_work is not null || _exportResult is not { } result) return;
