@@ -338,9 +338,8 @@ public partial class MainWindow
         try
         {
             IReadOnlyList<VerificationResult> history = await Task.Run(() => ExportService.RecoverRecentExports(work.Token), work.Token);
-            ExportReportBox.Text = history.Count == 0 ? "확인할 최근 내보내기가 없습니다."
-                : string.Join("\n\n", history.Select(FormatVerification));
-            WorkStatus.Text = $"최근 내보내기 {history.Count:N0}건을 확인했습니다.";
+            ExportReportBox.Text = FormatRecentVerification(history);
+            WorkStatus.Text = "";
         }
         catch (OperationCanceledException)
         {
@@ -356,6 +355,18 @@ public partial class MainWindow
             EndWork(work);
         }
         ReturnToSearchButton.Focus();
+    }
+
+    private static string FormatRecentVerification(IReadOnlyList<VerificationResult> history)
+    {
+        if (history.Count == 0)
+            return L("확인할 최근 내보내기가 없습니다.", "There are no recent exports to verify.");
+
+        int verified = history.Count(result => result.Success);
+        int needsReview = history.Count - verified;
+        string summary = L($"검증 통과 {verified:N0}건 · 확인 필요 {needsReview:N0}건",
+            $"Verified: {verified:N0} · Needs review: {needsReview:N0}");
+        return summary + "\n\n" + string.Join("\n\n", history.Select(FormatVerification));
     }
 
     private static string FormatVerification(VerificationResult outcome) =>

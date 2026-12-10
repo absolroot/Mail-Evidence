@@ -112,6 +112,21 @@ public static partial class Program
         Require(File.ReadAllLines(Path.Combine(exported, "messages.csv")).Length == 3,
             "The saved results include mail outside the folder.");
         await WaitFor(() => middle.IsSelected && grid.Items.Count == 2, "export return restores folder scope");
+        var formatHistory = typeof(MainWindow).GetMethod("FormatRecentVerification",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+        string FormatHistory(params VerificationResult[] results) =>
+            (string)formatHistory.Invoke(null, [results])!;
+        Require(FormatHistory() == "확인할 최근 내보내기가 없습니다.", "Empty verification history lacks its own message.");
+        VerificationResult verified = ExportService.Verify(exported);
+        string exportedCsv = Path.Combine(exported, "messages.csv");
+        string movedCsv = exportedCsv + ".test-missing";
+        File.Move(exportedCsv, movedCsv);
+        VerificationResult missing;
+        try { missing = ExportService.Verify(exported); }
+        finally { File.Move(movedCsv, exportedCsv); }
+        Require(verified.Success && !missing.Success &&
+            FormatHistory(verified, missing).StartsWith("검증 통과 1건 · 확인 필요 1건", StringComparison.Ordinal),
+            "Recent verification did not distinguish a valid export from a missing file.");
         using var exportedManifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(exported, "manifest.json")));
         var manifestRoot = exportedManifest.RootElement;
         Require(manifestRoot.GetProperty("sources").GetArrayLength() == 2 &&

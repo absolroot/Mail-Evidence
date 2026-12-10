@@ -1,4 +1,6 @@
 {
+  "There are no recent exports to verify.": "検証できる最近のエクスポートはありません。",
+  "Verified: {0:N0} · Needs review: {1:N0}": "検証済み: {0:N0} 件 · 要確認: {1:N0} 件",
   "Copy saved path": "保存先のパスをコピー",
   "Open saved folder": "保存フォルダーを開く",
   "The saved folder could not be found.": "保存フォルダーが見つかりませんでした。",
