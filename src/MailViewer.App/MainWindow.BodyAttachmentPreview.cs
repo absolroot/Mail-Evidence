@@ -3,6 +3,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using MailViewer.Core;
 
+using static MailViewer.App.AttachmentPreviewPolicy;
+
 namespace MailViewer.App;
 
 public partial class MainWindow

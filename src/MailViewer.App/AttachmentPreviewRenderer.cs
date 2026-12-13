@@ -156,12 +156,16 @@ internal sealed class AttachmentPreviewRenderer : IDisposable
 
     private static Stream OpenEmbeddedWorker()
     {
+#if MAIL_BRIDGE
+        return File.OpenRead(Path.Combine(AppContext.BaseDirectory, "mail-evidence-preview.exe"));
+#else
         const string resource = "MailViewer.App.AttachmentPreviewWorker";
         var assembly = typeof(AttachmentPreviewRenderer).Assembly;
         if (assembly.GetManifestResourceStream(resource + ".br") is { } compressed)
             return new BrotliStream(compressed, CompressionMode.Decompress);
         return assembly.GetManifestResourceStream(resource)
             ?? throw new FileNotFoundException("Attachment preview worker is missing.");
+#endif
     }
 
     public void Dispose()

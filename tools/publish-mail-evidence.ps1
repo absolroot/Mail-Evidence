@@ -32,6 +32,10 @@ if (!$FormatWorkerPath) {
 $formatWorker = Get-Item -LiteralPath $FormatWorkerPath
 if ($formatWorker.PSIsContainer) { throw "Expected the mail format worker executable: $FormatWorkerPath" }
 
+# Check the original workers before .NET compression can hide source paths.
+python -B (Join-Path $projectRoot 'desktop/bundle.py') --check-files $worker.FullName $formatWorker.FullName
+if ($LASTEXITCODE) { throw 'Run desktop/package.ps1 to rebuild with path remapping.' }
+
 $output = [IO.Path]::GetFullPath($OutputDirectory, (Get-Location).ProviderPath)
 $scratch = [IO.Directory]::CreateTempSubdirectory('mail-evidence-publish-')
 $compressedWorker = Join-Path $scratch.FullName 'mail-evidence-preview.br'

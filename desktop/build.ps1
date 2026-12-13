@@ -16,6 +16,9 @@ try {
         Copy-Item -LiteralPath "../$key/target/release/$($workers[$key]).exe" -Destination $out -Force
     }
     if ($mail) {
+        if ($env:FORENSIC_BUILD_ROOTS) {
+            python -B bundle.py --prepare-preview "$out/mail-evidence-preview.exe"
+        }
         dotnet build workers/MailBridge -c Release --artifacts-path target/dotnet -v quiet
         Copy-Item -Path target/dotnet/bin/MailBridge/release/* -Destination $out -Recurse -Force
     }

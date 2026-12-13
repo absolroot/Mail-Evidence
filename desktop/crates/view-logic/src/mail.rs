@@ -346,8 +346,20 @@ pub struct MessageDetail {
     pub findings: Vec<Finding>,
     pub unavailable: String,
 }
+#[derive(Debug, Deserialize)]
+pub struct PreviewText {
+    pub text: String,
+    pub encoding_name: Option<String>,
+    pub bytes_shown: usize,
+    pub truncated: bool,
+    pub kind: u8,
+    pub encrypted: bool,
+}
+
 #[derive(Debug)]
 pub struct Preview {
+    pub kind: u8,
+    pub text: Option<PreviewText>,
     pub width: u32,
     pub height: u32,
     pub bgra: Vec<u8>,
@@ -606,6 +618,21 @@ impl Mail {
         self.pipe
             .json(search_request(q, anchor)?, &Cancel::default())
     }
+    pub fn export_selection(
+        &mut self,
+        message: &Message,
+        attachment: Option<&Attachment>,
+        format: &str,
+        folder: &Path,
+    ) -> Result<BatchReceipt> {
+        ensure!(
+            folder.is_absolute() && folder.is_dir(),
+            tr("폴더 경로를 확인하세요.", "Check the folder path.")
+        );
+        let request = json!({"op":"single", "id":message.id, "attachment":attachment.map_or("",|a|a.id.as_str()),
+            "format":format, "destination":folder});
+        self.export_receipt(request, 1)
+    }
     pub fn export_results(
         &mut self,
         q: &Query,
@@ -632,6 +659,9 @@ impl Mail {
                 .context(tr("폴더 경로를 확인하세요.", "Check the folder path."))?
         );
         request["format"] = json!(format);
+        self.export_receipt(request, count)
+    }
+    fn export_receipt(&mut self, request: Value, count: usize) -> Result<BatchReceipt> {
         let result: Value = self.pipe.json(request, &Cancel::default())?;
         if let Some(error) = result["error"].as_str() {
             anyhow::bail!("{}", bridge_error(&result, error));
@@ -700,6 +730,17 @@ impl Mail {
             json!({"op":"conversation","id":message.id}),
             &Cancel::default(),
         )
+    }
+    pub fn open_html_window(&mut self, msg: &Message, index: usize) -> Result<()> {
+        let reply: Value = self.pipe.json(
+            json!({"op":"html_window","id":msg.id,"start":index,"english":forensic_locale::english()}),
+            &Cancel::default(),
+        )?;
+        ensure!(
+            reply["opened"] == true,
+            tr("HTML을 열 수 없습니다.", "Cannot open HTML.")
+        );
+        Ok(())
     }
     pub fn html(&mut self, msg: &Message, index: usize) -> Result<HtmlPreview> {
         self.pipe.json(
@@ -858,51 +899,44 @@ impl Mail {
         })
     }
     pub fn preview(&mut self, m: &Message, a: &Attachment) -> Result<Preview> {
-        const LIMIT: usize = 24 * 1024 * 1024;
-        ensure!(
-            a.size.is_some_and(|x| x <= LIMIT as u64),
-            tr(
-                "미리보기는 24 MiB 이하의 파일만 지원합니다.",
-                "Preview supports files up to 24 MiB."
-            )
-        );
-        let bytes = self.bytes(m, Some(a), 0, LIMIT)?;
-        ensure!(
-            a.size == Some(bytes.len() as u64),
-            tr("첨부 파일 길이가 다릅니다.", "Attachment length mismatch.")
-        );
-        let mut child = Guard(
-            command("mail-evidence-preview.exe")?
-                .stdin(Stdio::piped())
-                .stdout(Stdio::piped())
-                .spawn()?,
-        );
-        let mut input = child.0.stdin.take().unwrap();
-        let output = child.0.stdout.take().unwrap();
-        let writer = thread::spawn(move || input.write_all(&bytes));
-        let reader = thread::spawn(move || {
-            let mut buf = vec![];
-            output
-                .take(1600 * 1600 * 4 + 11)
-                .read_to_end(&mut buf)
-                .map(|_| buf)
-        });
-        child.finish(&Cancel::default(), Duration::from_secs(20))?;
-        writer
-            .join()
-            .ok()
-            .context(tr("첨부 파일 전송 실패", "Attachment transfer failed"))??;
-        let data = reader
-            .join()
-            .ok()
-            .context(tr("미리보기 읽기 실패", "Preview read failed"))??;
-        ensure!(
-            data.len() >= 10 && data[0] == 0,
-            tr(
+        let data = self.pipe.call(
+            json!({"op":"preview","id":m.id,"attachment":a.id}),
+            true,
+            &Cancel::default(),
+        )?;
+        match data.first() {
+            Some(0) if data.len() >= 10 && data[1] <= 3 => (),
+            Some(4) => {
+                return Ok(Preview {
+                    kind: 4,
+                    text: Some(serde_json::from_slice(&data[1..])?),
+                    width: 0,
+                    height: 0,
+                    bgra: Vec::new(),
+                });
+            }
+            Some(1) => bail!(tr(
+                "미리보기를 지원하지 않는 형식입니다.",
+                "Unsupported preview format."
+            )),
+            Some(2) => bail!(tr(
+                "첨부 파일을 읽을 수 없습니다.",
+                "Cannot read the attachment."
+            )),
+            Some(3) => bail!(tr(
+                "미리보기 처리 한도를 초과했습니다.",
+                "Preview limit exceeded."
+            )),
+            Some(5) => bail!(tr(
+                "파일 목록을 보려면 암호가 필요합니다.",
+                "A password is required to list files."
+            )),
+            Some(6) => bail!(tr("미리보기 시간이 초과되었습니다.", "Preview timed out.")),
+            _ => bail!(tr(
                 "이 파일은 미리보기를 표시할 수 없습니다.",
                 "Preview unavailable for this file."
-            )
-        );
+            )),
+        }
         let width = u32::from_le_bytes(data[2..6].try_into()?);
         let height = u32::from_le_bytes(data[6..10].try_into()?);
         ensure!(
@@ -912,6 +946,8 @@ impl Mail {
             tr("미리보기 크기가 잘못되었습니다.", "Invalid preview size.")
         );
         Ok(Preview {
+            kind: data[1],
+            text: None,
             width,
             height,
             bgra: data[10..].to_vec(),

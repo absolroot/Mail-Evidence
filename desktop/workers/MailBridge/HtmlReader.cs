@@ -2,13 +2,38 @@ using System.Text;
 using MailViewer.Core;
 using MimeKit.Text;
 
-// Only Unicode text and Core's observed addresses cross the bridge. No WebView, CSS or image fetch.
+using System.Diagnostics;
+using System.Text.Json;
+using MailViewer.App;
+
 internal static class HtmlReader
 {
     internal static bool IsHtml(MailBodyPart p) =>
         string.Equals(p.MediaType, "text/html", StringComparison.OrdinalIgnoreCase);
 
     internal sealed record Block(string Style, string Text);
+
+    // Only the selected, sanitized part and embedded images cross the pipe.
+    internal static void OpenWindow(EvidenceSession session, string id, int index, bool english)
+    {
+        var part = session.GetRecord(id).BodyParts.Where(IsHtml).ElementAt(index);
+        var markup = session.ReadHtmlBody(id, part.PartPath);
+        if (markup is null || markup.Length > 2 * 1024 * 1024) throw new InvalidDataException();
+        var preview = HtmlBodyPreview.Create(markup, session, id, CancellationToken.None);
+        var payload = new ReaderPayload(preview.BodyUri, preview.Html, preview.LocalImages,
+            preview.RemoteImageCount, part.PartPath, english);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(payload);
+        if (bytes.Length > ReaderPayload.Limit) throw new InvalidDataException();
+        var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MailEvidence.exe"), "--offline-html")
+        {
+            UseShellExecute = false,
+            RedirectStandardInput = true
+        };
+        using var viewer = Process.Start(start) ?? throw new IOException("Cannot open the HTML viewer.");
+        using var input = viewer.StandardInput.BaseStream;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        input.WriteAsync(bytes, timeout.Token).AsTask().GetAwaiter().GetResult();
+    }
 
     internal static object Read(EvidenceSession session, string id, int index)
     {

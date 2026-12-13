@@ -1347,7 +1347,7 @@ pub(super) async fn language(
         resize(w,cx,900.,570.);
         save(app,w,cx,root,&format!("{prefix}-english-settings"));
         app.update(cx, |s,cx|{
-            s.command(Cmd::Language,w,cx);
+            s.command(Cmd::Language(0),w,cx);
             s.command(Cmd::Resume,w,cx);
         });
         assert!(!forensic_locale::english());

@@ -21,6 +21,12 @@ public partial class App : Application
         bool? requestedDark = e.Args.Contains("--light", StringComparer.OrdinalIgnoreCase) ? false
             : e.Args.Contains("--dark", StringComparer.OrdinalIgnoreCase) ? true : null;
         Appearance.Apply(this, requestedDark ?? Appearance.MatchWindows());
+        if (e.Args is ["--offline-html"])
+        {
+            MainWindow = new OfflineReader();
+            MainWindow.Show();
+            return;
+        }
         string[] inputs = e.Args.Where(value => !value.Equals("--light", StringComparison.OrdinalIgnoreCase)
             && !value.Equals("--dark", StringComparison.OrdinalIgnoreCase)).ToArray();
         MainWindow window = new(inputs, persistLanguage: true);

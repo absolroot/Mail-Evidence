@@ -211,6 +211,36 @@ fn conversation_preserves_header_owners_and_unresolved_candidates() -> Result<()
 }
 
 #[test]
+fn preview_distinguishes_text_archive_and_unsupported_content() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let sample = tmp.path().join("preview.eml");
+    let message = concat!(
+        "From: a@example.test\r\nTo: b@example.test\r\nSubject: Preview\r\n",
+        "MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=test\r\n\r\n",
+        "--test\r\nContent-Type: text/plain\r\n\r\nBody\r\n",
+        "--test\r\nContent-Type: text/plain\r\nContent-Disposition: attachment; filename=note.txt\r\n\r\nHello\r\n",
+        "--test\r\nContent-Type: application/zip\r\nContent-Disposition: attachment; filename=sample.zip\r\n",
+        "Content-Transfer-Encoding: base64\r\n\r\n",
+        "UEsDBBQAAAAAAAAAIQC72V95CgAAAAoAAAAKAAAAc2FtcGxlLnR4dGF0dGFjaG1lbnRQSwECFAAUAAAAAAAAACEAu9lfeQoAAAAKAAAACgAAAAAAAAAAAAAAgAEAAAAAc2FtcGxlLnR4dFBLBQYAAAAAAQABADgAAAAyAAAAAAA=\r\n",
+        "--test\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=item.xyz\r\n\r\n?\r\n--test--\r\n"
+    );
+    fs::write(&sample, message)?;
+    let mut mail = Mail::open(std::slice::from_ref(&sample), &Cancel::default())?;
+    let row = mail.search(&Query::default())?.rows.remove(0);
+    let files = mail.detail(&row)?.attachments;
+    assert_eq!(files.len(), 3);
+    let text = mail.preview(&row, &files[0])?.text.unwrap();
+    assert_eq!(text.kind, 0);
+    assert_eq!(text.text.trim(), "Hello");
+    let archive = mail.preview(&row, &files[1])?.text.unwrap();
+    assert_eq!(archive.kind, 1);
+    assert!(archive.text.contains("sample.txt") && !archive.encrypted);
+    assert!(mail.preview(&row, &files[2]).is_err());
+    assert_eq!(fs::read(&sample)?, message.as_bytes());
+    Ok(())
+}
+
+#[test]
 fn mail_investigation() -> Result<()> {
     let mut mail = Mail::open(&emails(), &Cancel::default())?;
     assert_eq!(mail.info.total, 24);
@@ -233,6 +263,7 @@ fn mail_investigation() -> Result<()> {
         .unwrap();
     assert_eq!(map.size, Some(33499));
     let preview = mail.preview(m, map)?;
+    assert!(preview.text.is_none() && preview.width > 0 && preview.height > 0);
     assert_eq!(
         preview.bgra.len(),
         (preview.width * preview.height * 4) as usize

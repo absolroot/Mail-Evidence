@@ -60,6 +60,19 @@ impl Entry {
 }
 impl Desktop {
     fn commands(&self, which: usize) -> Vec<Entry> {
+        if which == 3 {
+            return forensic_locale::LANGUAGES
+                .iter()
+                .enumerate()
+                .map(|(i, language)| {
+                    Entry::toggle(
+                        language.1,
+                        forensic_locale::current() == i,
+                        Cmd::Language(i),
+                    )
+                })
+                .collect();
+        }
         let mail = self.product == Product::Mail;
         let v = self
             .case
@@ -374,10 +387,10 @@ impl Desktop {
                     )
                     .enabled(self.allowed),
                     Entry::new(
-                        tr("언어 전환 · English", "Language · 한국어"),
+                        tr("표시 언어", "Display language"),
                         "languages",
                         "",
-                        Cmd::Language,
+                        Cmd::Menu(3),
                     ),
                     Entry::new(tr("설정", "Settings"), "settings", "Ctrl+,", Cmd::Settings)
                         .enabled(!self.settings),
@@ -416,7 +429,9 @@ impl Desktop {
         } else {
             w.focused(cx)
         };
-        let row = if keyboard {
+        let row = if which == 3 {
+            Some(forensic_locale::current())
+        } else if keyboard {
             self.commands(which)
                 .iter()
                 .position(|entry| entry.cmd.is_some())
@@ -501,6 +516,10 @@ impl Desktop {
         let entries = self.commands(which);
         match key {
             "escape" | "tab" => self.dismiss_menu(w, cx),
+            "left" | "right" if which == 3 => {
+                self.menu.as_mut().unwrap().row = Some(current.unwrap_or(0) ^ 1);
+                cx.notify();
+            }
             "left" | "right" => {
                 self.open_menu((which + if key == "left" { 2 } else { 1 }) % 3, true, w, cx)
             }
@@ -517,6 +536,8 @@ impl Desktop {
                 let idx = valid.iter().position(|i| Some(*i) == current);
                 let last = valid.len() - 1;
                 let next = match key {
+                    "up" if which == 3 => (idx.unwrap_or(0) + valid.len() - 2) % valid.len(),
+                    "down" if which == 3 => (idx.unwrap_or(0) + 2) % valid.len(),
                     "home" => 0,
                     "end" => last,
                     "up" => idx.filter(|i| *i > 0).map_or(last, |i| i - 1),
@@ -568,12 +589,18 @@ impl Desktop {
             .panel()
             .id("menu-popup")
             .role(Role::Menu)
-            .aria_label(titles()[menu.which])
+            .aria_label(if menu.which == 3 {
+                tr("표시 언어", "Display language")
+            } else {
+                titles()[menu.which]
+            })
             .absolute()
             .occlude()
             .right(px(12.))
             .top(px(WORKSPACE_HEIGHT))
-            .w(px(if forensic_locale::english() {
+            .w(px(if menu.which == 3 {
+                424.
+            } else if forensic_locale::english() {
                 338.
             } else {
                 POPUP_WIDTH
@@ -582,8 +609,18 @@ impl Desktop {
             .rounded(px(7.))
             .shadow_md()
             .opacity(0.78 + 0.22 * p.1.value(Cue::Menu))
-            .child(self.command_groups(p, menu.which, cx))
+            .when(menu.which != 3, |s| {
+                s.child(self.command_groups(p, menu.which, cx))
+            })
+            .when(menu.which == 3, |s| {
+                s.child(row().h(px(32.)).px(px(10.)).child(label(
+                    tr("표시 언어", "Display language"),
+                    13.,
+                    p.ink,
+                )))
+            })
             .child(div().my(px(4.)).child(p.rule()));
+        let mut language_grid = row().flex_wrap();
         for (index, entry) in self.commands(menu.which).into_iter().enumerate() {
             if entry.text.is_empty() {
                 popup = popup.child(div().mx(px(6.)).my(px(4.)).child(p.rule()));
@@ -625,8 +662,8 @@ impl Desktop {
             } else {
                 item.id(("disabled-command", index))
             };
-            popup = popup.child(
-                item.role(if entry.checked.is_some() {
+            let item = item
+                .role(if entry.checked.is_some() {
                     Role::MenuItemCheckBox
                 } else {
                     Role::MenuItem
@@ -634,8 +671,15 @@ impl Desktop {
                 .aria_label(entry.text)
                 .aria_selected(current)
                 .when_some(entry.checked, |s, b| s.aria_toggled(b.into()))
-                .when(!entry.key.is_empty(), |s| s.aria_keyshortcuts(entry.key)),
-            );
+                .when(!entry.key.is_empty(), |s| s.aria_keyshortcuts(entry.key));
+            if menu.which == 3 {
+                language_grid = language_grid.child(item.w(px(206.)));
+            } else {
+                popup = popup.child(item);
+            }
+        }
+        if menu.which == 3 {
+            popup = popup.child(language_grid);
         }
         popup
     }

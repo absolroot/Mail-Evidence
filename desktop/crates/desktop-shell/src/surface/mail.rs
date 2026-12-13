@@ -471,6 +471,13 @@ impl Desktop {
                             }),
                         )
                     })
+                    .child(p.button(
+                        "folder-open",
+                        tr("근거 저장", "Save evidence"),
+                        false,
+                        Cmd::Batch(BatchAction::Selection(false)),
+                        cx,
+                    ))
                     .when(m.can_read_message, |s| {
                         s.child(p.button(
                             "download",
@@ -822,6 +829,13 @@ impl Desktop {
                     ))
                 })
                 .child(p.button(
+                    "folder-open",
+                    tr("근거 저장", "Save evidence"),
+                    false,
+                    Cmd::Batch(BatchAction::Selection(true)),
+                    cx,
+                ))
+                .child(p.button(
                     "download",
                     tr("첨부 저장", "Save attachment"),
                     true,
@@ -829,12 +843,26 @@ impl Desktop {
                     cx,
                 )),
         );
-        if let Some(image) = &self.image {
+        if let (Some(image), Some(preview)) = (&self.image, &v.preview) {
+            let caption = match preview.kind {
+                1 => tr("첫 페이지", "First page"),
+                2 => tr("첫 슬라이드", "First slide"),
+                3 => tr("첫 워크시트 일부", "First worksheet excerpt"),
+                _ => "",
+            };
+            if !caption.is_empty() {
+                layout = layout.child(label(caption, 12., p.muted));
+            }
             layout = layout.child(
                 row()
                     .bg(rgb(p.tint))
                     .rounded(px(5.))
-                    .h(px(225.))
+                    .w_full()
+                    .when(caption.is_empty(), |s| s.h(px(225.)))
+                    .when(!caption.is_empty(), |s| {
+                        s.aspect_ratio(preview.width as f32 / preview.height as f32)
+                            .max_h(px(1000.))
+                    })
                     .flex_shrink_0()
                     .justify_center()
                     .child(
@@ -842,6 +870,37 @@ impl Desktop {
                             .size_full()
                             .object_fit(ObjectFit::Contain),
                     ),
+            );
+        }
+        if let Some(text) = v.preview.as_ref().and_then(|v| v.text.as_ref()) {
+            let mut title = if text.kind == 1 {
+                tr("압축 파일 목록", "Archive contents").to_string()
+            } else {
+                format!(
+                    "{} · {} B",
+                    text.encoding_name.as_deref().unwrap_or("ASCII"),
+                    text.bytes_shown
+                )
+            };
+            if text.encrypted {
+                title.push_str(tr(" · 암호 보호", " · Password protected"));
+            }
+            if text.truncated {
+                title.push_str(tr(" · 일부만 표시", " · Partial preview"));
+            }
+            layout = layout.child(label(title, 12., p.muted)).child(
+                div()
+                    .id("attachment-text")
+                    .max_h(px(280.))
+                    .overflow_y_scroll()
+                    .p(px(10.))
+                    .rounded(px(5.))
+                    .bg(rgb(p.tint))
+                    .font_family("Consolas")
+                    .text_size(px(13.))
+                    .line_height(px(20.))
+                    .whitespace_normal()
+                    .child(base::SelectableText::new("preview-text", text.text.clone())),
             );
         }
         if let Some(issue) = &a.issue {

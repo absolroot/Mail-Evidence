@@ -42,7 +42,7 @@ enum Cmd {
     Discover(Find),
     Review(Review),
     Index(IndexAction),
-    Language,
+    Language(usize),
     ChooseMft,
     AddPath,
     FocusPath,
@@ -425,6 +425,9 @@ impl Desktop {
             self.settings = false;
         }
         self.image = case.view.preview.as_ref().and_then(|p| {
+            if p.text.is_some() {
+                return None;
+            }
             let img = image::RgbaImage::from_raw(p.width, p.height, p.bgra.clone())?;
             Some(Arc::new(RenderImage::new(vec![image::Frame::new(img)])))
         });
@@ -549,8 +552,18 @@ impl Desktop {
         .detach();
         cx.notify();
     }
-    fn switch_language(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        forensic_locale::set_english(!forensic_locale::english());
+    fn switch_language(&mut self, index: usize, w: &mut Window, cx: &mut Context<Self>) {
+        forensic_locale::choose(index);
+        #[cfg(not(feature = "capture"))]
+        if let Some(file) = language_file(self.product)
+            && let Some(parent) = file.parent()
+            && std::fs::create_dir_all(parent).is_ok()
+        {
+            let _ = std::fs::write(
+                file,
+                forensic_locale::LANGUAGES[forensic_locale::current()].0,
+            );
+        }
         let mail = self.product == Product::Mail;
         let query = if mail {
             tr("메일 검색", "Search mail")
@@ -637,7 +650,7 @@ impl Desktop {
         self.dismiss_menu(w, cx);
         match cmd {
             Cmd::Menu(_) | Cmd::Dismiss => {}
-            Cmd::Language => self.switch_language(w, cx),
+            Cmd::Language(index) => self.switch_language(index, w, cx),
             Cmd::Index(which) => self.index_command(which, w, cx),
             Cmd::Logs(a) => self.log_command(a, w, cx),
             Cmd::Guide(topic) => self.show_guide(Some(topic), w, cx),
@@ -1264,7 +1277,30 @@ impl Drop for Desktop {
 }
 
 const WINDOW_HEIGHT: f32 = 736. + forensic_ui::caption::HEIGHT;
+#[cfg(not(feature = "capture"))]
+fn language_file(product: Product) -> Option<PathBuf> {
+    let name = if product == Product::Mail {
+        "MailEvidence"
+    } else {
+        "NtfsTracer"
+    };
+    Some(
+        PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
+            .join("Absolroot")
+            .join(name)
+            .join("Desktop")
+            .join("language.txt"),
+    )
+}
 pub fn run(product: Product) {
+    #[cfg(not(feature = "capture"))]
+    if let Some(code) = language_file(product).and_then(|f| std::fs::read_to_string(f).ok())
+        && let Some(i) = forensic_locale::LANGUAGES
+            .iter()
+            .position(|x| x.0 == code.trim())
+    {
+        forensic_locale::choose(i);
+    }
     let paths = std::env::args_os()
         .skip(1)
         .map(PathBuf::from)

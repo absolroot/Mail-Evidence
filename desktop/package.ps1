@@ -9,7 +9,12 @@ if(Test-Path -LiteralPath $output){throw "Choose a new output directory: $output
 $TargetDir=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TargetDir)
 Push-Location $PSScriptRoot
 $temp=[IO.Directory]::CreateTempSubdirectory('desktop-package-')
+$previous = @{}
+foreach ($key in 'CARGO_ENCODED_RUSTFLAGS','CARGO_PROFILE_QUICK_DEBUG','CFLAGS','CXXFLAGS','FORENSIC_BUILD_ROOTS') {
+    $previous[$key] = [Environment]::GetEnvironmentVariable($key)
+}
 try {
+    . ./release-env.ps1 -TargetDir $TargetDir
     $classic=Join-Path $temp.FullName 'classic'
     $mail=Test-Path 'apps/mail-desktop/Cargo.toml'
     $native=if($mail){'../third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native'}else{'../modules/EvidenceImage/Logical/Native'}
@@ -36,6 +41,9 @@ try {
     python -B bundle.py $classic "$TargetDir/quick" "$temp/release"
     Copy-Item -LiteralPath "$temp/release" -Destination $output -Recurse
 } finally {
+    foreach ($key in $previous.Keys) {
+        [Environment]::SetEnvironmentVariable($key, $previous[$key])
+    }
     Pop-Location
     if($temp.Parent.FullName.TrimEnd('\') -eq [IO.Path]::GetTempPath().TrimEnd('\') -and $temp.Name.StartsWith('desktop-package-')){
         Remove-Item -LiteralPath $temp.FullName -Recurse -Force

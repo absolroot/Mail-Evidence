@@ -23,7 +23,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 license"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-compact.zip">Windows x64 compact</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-standalone.zip">Windows x64 with runtime</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-compact.zip">Windows x64 compact</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-standalone.zip">Windows x64 with runtime</a> · <a href="docs/rust-mail-cli.md">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#investigation-features">Investigation features</a> · <a href="#supported-inputs">Supported inputs</a></p>
 

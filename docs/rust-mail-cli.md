@@ -1,6 +1,6 @@
 # Rust mail CLI 0.4.0
 
-List messages and export attachments from the command line on Windows x64. Pass files and folders together. The CLI searches folders recursively. [Download the CLI](https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip)
+List messages and export attachments from the command line on Windows x64. Pass files and folders together. The CLI searches folders recursively. Both [Windows packages](https://github.com/absolroot/Mail-Evidence/releases/latest) include `mailviewer-engine.exe` at the top level.
 
 ```powershell
 ./mailviewer-engine.exe report D:/Evidence/Mail

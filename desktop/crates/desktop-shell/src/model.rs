@@ -19,6 +19,7 @@ pub enum Action {
     Nearby(u16),
     Follow(String, Option<(u64, usize)>),
     Trace(InvestigationKey),
+    HtmlWindow,
     Html(Option<usize>),
     ObservationPage(usize),
     Bookmark,
@@ -415,11 +416,24 @@ impl View {
                 };
                 ensure!(
                     self.messages.is_some()
-                        && (self.parent.is_none() || self.query.exact.is_some()),
+                        && (matches!(format, "one-csv" | "one-message" | "attachment")
+                            || self.parent.is_none()
+                            || self.query.exact.is_some()),
                     tr("검색 결과를 먼저 여세요.", "Open search results first.")
                 );
-                self.exported =
-                    Some(m.export_results(&self.query, self.count(), format, &folder)?);
+                self.exported = Some(
+                    if matches!(format, "one-csv" | "one-message" | "attachment") {
+                        let message = self.message().context("Message")?;
+                        let attachment = if format == "attachment" {
+                            Some(self.file().context("Attachment")?)
+                        } else {
+                            None
+                        };
+                        m.export_selection(message, attachment, format, &folder)?
+                    } else {
+                        m.export_results(&self.query, self.count(), format, &folder)?
+                    },
+                );
             }
             Action::Bookmark => {
                 let Session::Mail(m) = session else {
@@ -450,6 +464,13 @@ impl View {
                         self.thread = Some(Arc::new(m.conversation(self.message().unwrap())?));
                     }
                 }
+            }
+            Action::HtmlWindow => {
+                let Session::Mail(m) = session else {
+                    anyhow::bail!(tr("메일 자료가 필요합니다.", "Mail source required."))
+                };
+                let index = self.html.as_ref().context("HTML")?.index;
+                m.open_html_window(self.message().context("Message")?, index)?;
             }
             Action::Html(part) => {
                 let Session::Mail(m) = session else {

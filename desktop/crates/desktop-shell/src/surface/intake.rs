@@ -594,9 +594,9 @@ impl Desktop {
         let side = side
             .child(row().px(px(12.)).mt(px(8.)).child(p.button(
                 "languages",
-                tr("English", "한국어"),
+                forensic_locale::LANGUAGES[forensic_locale::current()].1,
                 false,
-                Cmd::Language,
+                Cmd::Menu(3),
                 cx,
             )))
             .when(mail, |s| {

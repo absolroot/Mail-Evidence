@@ -5,6 +5,7 @@ use forensic_locale::tr;
 #[derive(Clone, Copy)]
 pub(crate) enum BatchAction {
     Show,
+    Selection(bool),
     Back,
     Focus,
     Choose,
@@ -61,13 +62,17 @@ impl Desktop {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if matches!(action, Show) {
+        if matches!(action, Show | Selection(_)) {
             if self.settings
                 || self.product != Product::Mail
                 || !self.case.as_ref().is_some_and(|c| {
                     c.view.messages.is_some()
                         && c.view.count() > 0
-                        && (c.view.parent.is_none() || c.view.query.exact.is_some())
+                        && match action {
+                            Selection(true) => c.view.file().is_some(),
+                            Selection(false) => c.view.message().is_some(),
+                            _ => c.view.parent.is_none() || c.view.query.exact.is_some(),
+                        }
                 })
             {
                 return;
@@ -83,7 +88,11 @@ impl Desktop {
                         .placeholder(tr("저장할 폴더 경로", "Export folder path"))
                         .default_value(path)
                 }),
-                kind: "csv",
+                kind: match action {
+                    Selection(true) => "attachment",
+                    Selection(false) => "one-csv",
+                    _ => "csv",
+                },
             });
             self.message.clear();
             w.focus(&self.focus, cx);
@@ -132,7 +141,7 @@ impl Desktop {
                     }
                 }
             }
-            Show => {}
+            Show | Selection(_) => {}
         }
     }
 
@@ -140,7 +149,50 @@ impl Desktop {
         let v = self.view();
         let q = &v.query;
         let busy = self.busy.is_some();
-        let (.., name, description) = formats()
+        let single = form.kind.starts_with("one-") || form.kind == "attachment";
+        let message = v.message();
+        let attachment = form.kind == "attachment";
+        let options = if attachment {
+            vec![(
+                "attachment",
+                tr("첨부 파일", "Attachment"),
+                tr(
+                    "첨부 파일과 SHA-256 검증 기록을 저장합니다.",
+                    "Save attachment bytes and SHA-256 manifest.",
+                ),
+            )]
+        } else if single {
+            let mut rows = vec![(
+                "one-csv",
+                "CSV",
+                tr(
+                    "선택한 메일의 정보만 저장합니다.",
+                    "Save only the selected message details.",
+                ),
+            )];
+            if let Some(m) = message {
+                let index = match m.format.as_str() {
+                    "Pst" => Some(2),
+                    "Ost" => Some(3),
+                    _ if m.can_read_message => Some(1),
+                    _ => None,
+                };
+                if let Some(i) = index {
+                    rows.push((
+                        "one-message",
+                        formats()[i].1,
+                        tr(
+                            "선택한 메일의 근거와 검증 기록을 저장합니다.",
+                            "Save selected message evidence and manifest.",
+                        ),
+                    ));
+                }
+            }
+            rows
+        } else {
+            formats().to_vec()
+        };
+        let (.., name, description) = options
             .iter()
             .copied()
             .find(|f| f.0 == form.kind)
@@ -155,14 +207,24 @@ impl Desktop {
                         if v.exported.is_some() {
                             tr("저장과 검증을 마쳤습니다", "Saved and verified")
                         } else {
-                            tr("검색 결과 일괄 저장", "Export results")
+                            if attachment {
+                                tr("첨부 근거 저장", "Export attachment evidence")
+                            } else if single {
+                                tr("선택한 메일 저장", "Export selected message")
+                            } else {
+                                tr("검색 결과 일괄 저장", "Export results")
+                            }
                         },
                         20.,
                         p.ink,
                     ))
                     .child(spacer())
                     .child(bold(
-                        forensic_locale::ui_format!("전체 {}건", "{} total", v.count()),
+                        forensic_locale::ui_format!(
+                            "전체 {}건",
+                            "{} total",
+                            if single { 1 } else { v.count() }
+                        ),
                         14.,
                         p.accent,
                     )),
@@ -257,61 +319,73 @@ impl Desktop {
                 cx,
             ));
         } else {
-            let scope = if let Some(key) = &q.exact {
-                forensic_locale::ui_format!("{} 일치", "{} match", key.label())
-            } else if q.bookmarks {
-                tr("북마크", "Bookmarks").into()
-            } else if q.anomalies {
-                tr("이상 징후가 있는 메일", "Flagged messages").into()
+            if single {
+                if let Some(m) = message {
+                    main = main.child(p.field(tr("제목", "Subject"), &m.name, cx));
+                }
+                if attachment && let Some(a) = v.file() {
+                    main = main.child(p.field(tr("첨부 파일", "Attachment"), &a.name, cx));
+                }
             } else {
-                tr("검색 결과", "Results").into()
-            };
-            main = main.child(p.field(
-                tr("저장 범위", "Scope"),
-                forensic_locale::ui_format!("{scope}  ·  모든 페이지", "{scope}  ·  All pages"),
-                cx,
-            ));
-            if let Some(key) = &q.exact {
-                main = main.child(p.field(tr("검색한 단서", "Indicator"), &key.value, cx));
-            } else if !q.text.is_empty() {
-                main = main.child(p.field(tr("검색어", "Query"), &q.text, cx));
-            }
-            if let Some(source) = &q.source
-                && let Some(s) = self
-                    .case
-                    .as_ref()
-                    .unwrap()
-                    .info
-                    .sources
-                    .iter()
-                    .find(|s| &s.id == source)
-            {
-                main = main.child(p.field(tr("원본", "Source"), s.path.to_string_lossy(), cx));
-                if let Some(folder) = self
-                    .case
-                    .as_ref()
-                    .unwrap()
-                    .info
-                    .folders
-                    .iter()
-                    .find(|f| f.source_id == s.id && Some(f.node_id) == q.folder)
+                let scope = if let Some(key) = &q.exact {
+                    forensic_locale::ui_format!("{} 일치", "{} match", key.label())
+                } else if q.bookmarks {
+                    tr("북마크", "Bookmarks").into()
+                } else if q.anomalies {
+                    tr("이상 징후가 있는 메일", "Flagged messages").into()
+                } else {
+                    tr("검색 결과", "Results").into()
+                };
+                main = main.child(p.field(
+                    tr("저장 범위", "Scope"),
+                    forensic_locale::ui_format!("{scope}  ·  모든 페이지", "{scope}  ·  All pages"),
+                    cx,
+                ));
+                if let Some(key) = &q.exact {
+                    main = main.child(p.field(tr("검색한 단서", "Indicator"), &key.value, cx));
+                } else if !q.text.is_empty() {
+                    main = main.child(p.field(tr("검색어", "Query"), &q.text, cx));
+                }
+                if let Some(source) = &q.source
+                    && let Some(s) = self
+                        .case
+                        .as_ref()
+                        .unwrap()
+                        .info
+                        .sources
+                        .iter()
+                        .find(|s| &s.id == source)
                 {
+                    main = main.child(p.field(tr("원본", "Source"), s.path.to_string_lossy(), cx));
+                    if let Some(folder) = self
+                        .case
+                        .as_ref()
+                        .unwrap()
+                        .info
+                        .folders
+                        .iter()
+                        .find(|f| f.source_id == s.id && Some(f.node_id) == q.folder)
+                    {
+                        main = main.child(p.field(
+                            if q.include_children {
+                                tr("하위 폴더 포함", "Include subfolders")
+                            } else {
+                                tr("선택 폴더만", "This folder only")
+                            },
+                            &folder.path,
+                            cx,
+                        ));
+                    }
+                }
+                if q.conditions.active() {
                     main = main.child(p.field(
-                        if q.include_children {
-                            tr("하위 폴더 포함", "Include subfolders")
-                        } else {
-                            tr("선택 폴더만", "This folder only")
-                        },
-                        &folder.path,
+                        tr("적용한 조건", "Filters"),
+                        criteria::description(q),
                         cx,
                     ));
                 }
             }
-            if q.conditions.active() {
-                main =
-                    main.child(p.field(tr("적용한 조건", "Filters"), criteria::description(q), cx));
-            }
-            let choices = formats()
+            let choices = options
                 .into_iter()
                 .map(|(id, label, _)| p.tab(label, id == form.kind, Cmd::Batch(Kind(id)), cx));
             main=main.child(row().h(px(36.)).child(label(tr("저장 형식", "Format"),13.,p.muted).w(px(FIELD_LABEL))).children(choices))

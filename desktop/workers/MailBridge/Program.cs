@@ -187,6 +187,35 @@ try
                 case "conversation":
                     Send(Conversation(session, session.GetRecord(request.Id)));
                     break;
+                case "single":
+                    {
+                        var record = session.GetRecord(request.Id);
+                        var selectedKind = request.Format switch
+                        {
+                            "attachment" => ExportKind.Attachments,
+                            "one-csv" => ExportKind.Csv,
+                            "one-message" when record.Format == MailFormat.Pst => ExportKind.PstEvidence,
+                            "one-message" when record.Format == MailFormat.Ost => ExportKind.OstEvidence,
+                            "one-message" when record.CanReadMessage => ExportKind.MessageBytes,
+                            _ => throw new InvalidDataException("Unsupported selection")
+                        };
+                        bool attachment = selectedKind == ExportKind.Attachments;
+                        try
+                        {
+                            var receipt = ExportService.Export(session, new ExportRequest(
+                                request.Destination, selectedKind, attachment ? ExportScope.SelectedAttachments : ExportScope.SelectedMessages,
+                                [record.Id], attachment ? [new AttachmentSelection(record.Id, request.Attachment)] : null, DateTimeZone: "UTC"));
+                            Send(new { receipt.PackageDirectory, receipt.JobId, messages = 1, files = receipt.Items.Count });
+                        }
+                        catch (InvalidOperationException invalid) { Send(new { error = invalid.Message }); }
+                        catch (UnauthorizedAccessException) { Send(new { error = "Access denied.", errorCode = "export-denied" }); }
+                        catch (IOException) { Send(new { error = "Export failed.", errorCode = "export-io" }); }
+                        break;
+                    }
+                case "html_window":
+                    HtmlReader.OpenWindow(session, request.Id, request.Start, request.English);
+                    Send(new { opened = true });
+                    break;
                 case "html":
                     Send(HtmlReader.Read(session, request.Id, request.Start));
                     break;
@@ -247,6 +276,9 @@ try
                         || checked(request.Offset + request.Limit) > checked(selected.MessageRange.Offset + selected.MessageRange.Length))
                         throw new InvalidDataException();
                     SendBytes(1, session.ReadRange(selected.SourceId, new ByteRange(request.Offset, request.Limit)));
+                    break;
+                case "preview":
+                    SendBytes(1, await PreviewAttachment(session, request));
                     break;
                 case "attachment":
                 case "message":
@@ -350,6 +382,42 @@ void Send(object data)
     SendBytes(0, bytes);
 }
 void SendError(string code) => SendBytes(2, System.Text.Encoding.UTF8.GetBytes(code));
+async Task<byte[]> PreviewAttachment(EvidenceSession evidence, Request request)
+{
+    var attachment = evidence.GetRecord(request.Id).Attachments.Single(a => a.Id == request.Attachment);
+    var state = AttachmentPreviewPolicy.AttachmentPreviewAvailability(attachment);
+    if (state != PreviewState.Ready) return [Status(state)];
+    byte[] source = evidence.ReadAttachment(request.Id, attachment.Id);
+    if (source.Length != attachment.DecodedLength) return [2];
+    if (AttachmentPreviewPolicy.IsTextPreviewCandidate(attachment) &&
+        !AttachmentPreviewPolicy.IsStructuredPreviewCandidate(attachment))
+        return Text(AttachmentTextPreview.Create(source));
+
+    using var renderer = new AttachmentPreviewRenderer();
+    var result = await renderer.RenderAsync(source, CancellationToken.None);
+    if (result.Text is { } text) return Text(text);
+    if (result.Frame is not { } image) return [Status(result.State)];
+    using var stream = new MemoryStream(10 + image.Pixels.Length);
+    using var writer = new BinaryWriter(stream);
+    writer.Write((byte)0);
+    writer.Write((byte)image.Kind);
+    writer.Write(image.Width);
+    writer.Write(image.Height);
+    writer.Write(image.Pixels);
+    return stream.GetBuffer();
+
+    byte[] Text(AttachmentTextPreview value) => [4, .. JsonSerializer.SerializeToUtf8Bytes(value, json)];
+    static byte Status(PreviewState state) => state switch
+    {
+        PreviewState.Unsupported => 1,
+        PreviewState.Limit => 3,
+        PreviewState.PasswordRequired => 5,
+        PreviewState.TimedOut => 6,
+        PreviewState.Unavailable => 7,
+        _ => 2
+    };
+}
+
 void SendBytes(byte type, ReadOnlySpan<byte> bytes)
 {
     output.Write(bytes.Length + 1);
@@ -365,6 +433,7 @@ sealed class Request
     public FolderSearchTarget[] Targets { get; set; } = [];
     public bool OutlookOnly { get; set; }
     public string[] Paths { get; set; } = [];
+    public bool English { get; set; }
     public string Image { get; set; } = "";
     public string? VolumeId { get; set; }
     public bool Entire { get; set; }

@@ -19,6 +19,13 @@ impl Desktop {
                 Cmd::Run(Op::Html(None)),
                 cx,
             ))
+            .child(p.button(
+                "external-link",
+                tr("HTML 창 열기", "Open HTML"),
+                false,
+                Cmd::Run(Op::HtmlWindow),
+                cx,
+            ))
             .child(spacer())
             .child(label(format!("HTML  ·  {}", html.part_path), 12., p.muted));
         if total > 1 {
