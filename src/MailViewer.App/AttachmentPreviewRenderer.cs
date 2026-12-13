@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.ComponentModel;
 using System.IO;
-using System.IO.Compression;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Security.AccessControl;
@@ -119,7 +118,7 @@ internal sealed class AttachmentPreviewRenderer : IDisposable
     private void PrepareWorker()
     {
         if (_worker is not null) return;
-        using Stream source = OpenEmbeddedWorker();
+        using Stream source = OpenWorker();
         var directory = Directory.CreateTempSubdirectory("MailEvidencePreview-");
         string destination = Path.Combine(directory.FullName, "mail-evidence-preview.exe");
         string profile = "MailPreview-" + Guid.NewGuid().ToString("N");
@@ -154,19 +153,8 @@ internal sealed class AttachmentPreviewRenderer : IDisposable
         }
     }
 
-    private static Stream OpenEmbeddedWorker()
-    {
-#if MAIL_BRIDGE
-        return File.OpenRead(Path.Combine(AppContext.BaseDirectory, "mail-evidence-preview.exe"));
-#else
-        const string resource = "MailViewer.App.AttachmentPreviewWorker";
-        var assembly = typeof(AttachmentPreviewRenderer).Assembly;
-        if (assembly.GetManifestResourceStream(resource + ".br") is { } compressed)
-            return new BrotliStream(compressed, CompressionMode.Decompress);
-        return assembly.GetManifestResourceStream(resource)
-            ?? throw new FileNotFoundException("Attachment preview worker is missing.");
-#endif
-    }
+    private static Stream OpenWorker() =>
+        File.OpenRead(Path.Combine(AppContext.BaseDirectory, "mail-evidence-preview.exe"));
 
     public void Dispose()
     {

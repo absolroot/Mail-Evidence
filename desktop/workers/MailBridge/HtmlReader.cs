@@ -24,7 +24,7 @@ internal static class HtmlReader
             preview.RemoteImageCount, part.PartPath, english);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(payload);
         if (bytes.Length > ReaderPayload.Limit) throw new InvalidDataException();
-        var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MailEvidence.exe"), "--offline-html")
+        var start = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "MailBridge.exe"), "--offline-html")
         {
             UseShellExecute = false,
             RedirectStandardInput = true

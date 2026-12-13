@@ -1,14 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <DefineConstants>$(DefineConstants);MAIL_BRIDGE</DefineConstants>
-    <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <Version>1.8.1</Version>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <MailCorePath Condition="'$(MailCorePath)' == ''">../../../src/MailViewer.Core/MailViewer.Core.csproj</MailCorePath>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <Compile Include="../../../src/MailViewer.App/OfflineReader.cs" Link="OfflineReader.cs" />
+    <Using Include="System.IO" />
     <Compile Include="../../../src/MailViewer.App/AttachmentPreviewRenderer.cs" Link="AttachmentPreviewRenderer.cs" />
     <Compile Include="../../../src/MailViewer.App/AttachmentPreviewPolicy.cs" Link="AttachmentPreviewPolicy.cs" />
     <Compile Include="../../../src/MailViewer.App/AttachmentTextPreview.cs" Link="AttachmentTextPreview.cs" />

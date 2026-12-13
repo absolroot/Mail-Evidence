@@ -27,7 +27,7 @@
 
 <p align="center"><a href="#시작하기">시작하기</a> · <a href="#조사-기능">조사 기능</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a></p>
 
-> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
+> **Windows x64** · `mail-desktop.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
 
 <!-- showcase:mail-walkthrough -->
 <p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Mail Evidence에서 메일을 검색하고 첨부 이미지와 이상 징후를 확인하는 과정"></a></p>
@@ -58,7 +58,7 @@
 
 ## 시작하기
 
-1. Windows x64 ZIP을 풀고 `MailEvidence.exe`를 실행합니다. 경량판에는 [.NET 10 Desktop Runtime(x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)이 필요합니다.
+1. Windows x64 ZIP을 풀고 `mail-desktop.exe`를 실행합니다. 경량판에는 [.NET 10 Desktop Runtime(x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)이 필요합니다.
 2. **메일 자료 열기**에서 파일이나 폴더를 추가하고 **분석 시작**을 누릅니다. Outlook 파일의 위치를 모르면 **이 PC에서 메일 파일 찾기…** 메뉴를 사용하세요. [디스크 이미지에서 메일 찾기](docs/disk-image-mail.md)
 3. **전체**에서 메일을 검색하거나 **이상 징후**에서 확인할 메일을 고릅니다. 바로 시험하려면 [합성 샘플](tests/fixtures/README.md)을 열어 보세요.
 

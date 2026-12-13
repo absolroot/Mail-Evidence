@@ -203,16 +203,6 @@ impl Desktop {
                     .enabled(self.case.is_some()),
                     Entry::new(tr("자료 닫기", "Close sources"), "x", "Ctrl+W", Cmd::Close)
                         .enabled(self.case.is_some() || !self.paths.is_empty()),
-                    Entry::new(
-                        if self.can_reopen_classic() {
-                            tr("기존 앱에서 원본 다시 열기", "Reopen sources in Classic")
-                        } else {
-                            tr("기존 앱 열기", "Open Classic")
-                        },
-                        "external-link",
-                        "",
-                        Cmd::Classic(self.can_reopen_classic()),
-                    ),
                     Entry::new(tr("종료", "Quit"), "log-out", "Alt+F4", Cmd::Quit),
                 ]);
                 entries

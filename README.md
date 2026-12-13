@@ -27,7 +27,7 @@
 
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#investigation-features">Investigation features</a> · <a href="#supported-inputs">Supported inputs</a></p>
 
-> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [Executables and feature support](desktop/README.md#en)
+> **Windows x64** · `mail-desktop.exe` · [Executables and feature support](desktop/README.md#en)
 
 <!-- showcase:mail-walkthrough -->
 <p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Finding a message, previewing attachments and inspecting anomalies in Mail Evidence"></a></p>
@@ -58,7 +58,7 @@ Open the [24-message sample mailbox](tests/fixtures/readme-demo/) to try the ima
 
 ## Quick start
 
-1. Extract the Windows x64 ZIP and run `MailEvidence.exe`. The compact edition requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+1. Extract the Windows x64 ZIP and run `mail-desktop.exe`. The compact edition requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 2. Choose files or a folder in **Open mail sources**, then select **Analyze**. Use **Find mail files on this PC…** to look in Outlook storage locations. [Open mail from a disk image](docs/disk-image-mail.md)
 3. Search in **All mail**, or review findings in **Anomalies**. Try the [sample messages](tests/fixtures/README.md) to see the workflow.
 

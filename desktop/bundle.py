@@ -1,4 +1,4 @@
-"""Assemble Windows packages using the verified Classic build and the GPUI release profile."""
+"""Assemble Windows packages using the verified workers and the GPUI release profile."""
 import hashlib
 import json
 import os
@@ -14,7 +14,7 @@ base = desktop.parent
 mail = (desktop / "apps/mail-desktop").is_dir()
 version = tomllib.loads((desktop / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 app = "mail-desktop.exe" if mail else "ntfs-desktop.exe"
-legacy = "MailEvidence.exe" if mail else "NtfsTracer.exe"
+helper = "MailBridge.exe" if mail else "ntfs-image-worker.exe"
 
 
 def checksum(file):
@@ -106,6 +106,10 @@ def validate(path, expected):
             raise ValueError(f"Invalid ZIP or incomplete package: {path.name}")
         for name in names:
             entry = Path(name)
+            if entry.suffix.lower() == ".exe" and entry.name.lower() not in {
+                app, helper.lower(), *({"mailviewer-engine.exe", "mail-evidence-preview.exe"} if mail else {"ntfstracer-cli.exe"})
+            }:
+                raise ValueError(f"Unexpected executable {name}")
             if (entry.suffix.lower() in {".pdb", ".tmp", ".log", ".dmp", ".pyc", ".bak", ".pfx", ".key"}
                     or entry.name.lower() in {".env", "thumbs.db", ".ds_store"}
                     or ".." in entry.parts or entry.is_absolute()):
@@ -143,7 +147,7 @@ def clean_preview(worker):
 
 
 def main():
-    classic, binaries, output = map(Path, sys.argv[1:])
+    workers_dir, binaries, output = map(Path, sys.argv[1:])
     output.mkdir(parents=True, exist_ok=False)
     rust_notices = notices()
     # Also inspect inputs which .NET compresses inside single-file executables.
@@ -152,11 +156,11 @@ def main():
     if mail:
         pairs = [("compact", False), ("standalone", True)]
     else:
-        manifest = (classic / "SHA256SUMS.txt").read_text().splitlines()
+        manifest = (workers_dir / "SHA256SUMS.txt").read_text().splitlines()
         pairs = []
         for entry in manifest:
             sha, name = entry.split()
-            src = classic / name
+            src = workers_dir / name
             if not name.startswith(f"NTFS-Tracer-v{version}-") or checksum(src) != sha:
                 raise ValueError(name)
             if "Windows-x64" in name:
@@ -164,15 +168,15 @@ def main():
             else:
                 (output / name).write_bytes(src.read_bytes())
                 validate(output / name, {"CMakeLists.txt"} if "source" in name else
-                         {legacy, "ntfstracer-cli.exe", "NtfsTracer.libewf.dll"})
+                         {helper, "ntfstracer-cli.exe", "NtfsTracer.libewf.dll"})
         if len(manifest) != 5 or len(pairs) != 2:
             raise ValueError("Missing NTFS release variants")
     for variant, standalone in pairs:
         name = f"Mail-Evidence-v{version}-win-x64-{variant}.zip" if mail else variant
         path = output / name
-        expected = {app, legacy, "NtfsTracer.libewf.dll", "DESKTOP.md", "Notices/GPUI-dependencies.txt"}
+        expected = {app, helper, "NtfsTracer.libewf.dll", "DESKTOP.md", "Notices/GPUI-dependencies.txt"}
         if not mail:
-            (output / name).write_bytes((classic / name).read_bytes())
+            (output / name).write_bytes((workers_dir / name).read_bytes())
             expected.add("ntfstracer-cli.exe")
         with ZipFile(path, "a" if not mail else "w", compression=ZIP_DEFLATED, compresslevel=6, strict_timestamps=False) as z:
             z.write(binaries / app, app)
@@ -182,8 +186,11 @@ def main():
                 expected.update(["MailBridge.exe", "mailviewer-engine.exe", "mail-evidence-preview.exe", "LICENSE"])
                 for file in ["mailviewer-engine.exe", "mail-evidence-preview.exe"]:
                     z.write(binaries / file, file)
+                z.write(base / "LICENSE", "LICENSE")
+                for notice in sorted((base / "licenses").glob("*.txt")):
+                    z.write(notice, "licenses/" + notice.name)
                 added = {}
-                for folder in [classic / variant, classic / ("bridge-" + variant)]:
+                for folder in [workers_dir / ("bridge-" + variant)]:
                     for file in sorted(folder.rglob("*")):
                         if not file.is_file():
                             continue
@@ -197,7 +204,7 @@ def main():
                 z.write(base / "src/MailViewer.Core/ThirdParty/XstReader/NOTICE.md", "Notices/XstReader.md")
                 if standalone:
                     expected.add("Notices/runtime/dotnet-THIRD-PARTY-NOTICES.txt")
-                    for file in (classic / "runtime").iterdir():
+                    for file in (workers_dir / "runtime").iterdir():
                         z.write(file, "Notices/runtime/" + file.name)
         validate(path, expected)
     hashes = "".join(f"{checksum(file)}  {file.name}\n" for file in sorted(output.glob("*.zip")))

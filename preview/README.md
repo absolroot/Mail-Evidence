@@ -1,6 +1,6 @@
 # Attachment preview
 
-Select a file in **Attachments** to open its preview on the right. Drag the divider between the file list and the preview to adjust their widths. **File information** shows the file size, MIME type, SHA-256, and source location.
+Open a message, select **Attachments**, then choose a file in the list. The preview appears below the file name. The media type and SHA-256 appear below the preview. **Attachment hex** opens the decoded bytes.
 
 | Attachment | Preview |
 | --- | --- |
@@ -34,7 +34,7 @@ Run from the repository root on Windows x64. The publish script compresses the w
 ```powershell
 $env:RUSTFLAGS = '-C target-feature=+crt-static'
 cargo build --manifest-path preview/Cargo.toml --release --locked
-pwsh -NoProfile -File tools/publish-mail-evidence.ps1 -OutputDirectory artifacts/mail-evidence -Variant Both
+pwsh -NoProfile -File desktop/package.ps1 -OutputDirectory artifacts/mail-evidence
 ```
 
-[Legacy Word conversion](https://docs.rs/rwml/0.1.5/rwml/) · [PowerPoint rendering](https://docs.rs/rpptx/0.15.0/rpptx/) · [Renderer dependencies](Cargo.toml) · [License notices](../licenses/mail-attachment-preview.txt) · [Preview UI tests](../tools/FlowSmoke/Program.ReaderAttachments.cs)
+[Legacy Word conversion](https://docs.rs/rwml/0.1.5/rwml/) · [PowerPoint rendering](https://docs.rs/rpptx/0.15.0/rpptx/) · [Renderer dependencies](Cargo.toml) · [License notices](../licenses/mail-attachment-preview.txt) · [Desktop regression tests](../desktop/crates/view-logic/tests/flows.rs)

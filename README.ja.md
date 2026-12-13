@@ -27,7 +27,7 @@
 
 <p align="center"><a href="#使い方">使い方</a> · <a href="#調査機能">調査機能</a> · <a href="#対応形式">対応形式</a></p>
 
-> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
+> **Windows x64** · `mail-desktop.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
 
 <!-- showcase:mail-walkthrough -->
 <p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Mail Evidence でメールを検索し、添付画像と異常の兆候を確認する操作"></a></p>
@@ -58,7 +58,7 @@
 
 ## 使い方
 
-1. Windows x64 用の ZIP を展開して `MailEvidence.exe` を起動します。軽量版には [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) が必要です。
+1. Windows x64 用の ZIP を展開して `mail-desktop.exe` を起動します。軽量版には [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) が必要です。
 2. **メールデータを開く**画面でファイルかフォルダーを選び、**分析を開始**を押します。Outlook の保存先を調べるには **この PC でメールファイルを探す…** を使います。[ディスクイメージからメールを開く](docs/disk-image-mail.md)
 3. **すべてのメール**で検索するか、**異常の兆候**に表示されたメールを選びます。[サンプルメール](tests/fixtures/README.md)でも試せます。
 

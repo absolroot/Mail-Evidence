@@ -4,7 +4,6 @@ mod design;
 mod discovery;
 mod locations;
 use discovery::{Find, Review};
-mod classic;
 mod log_tool;
 mod menu;
 mod model;
@@ -76,7 +75,6 @@ enum Cmd {
     FocusJump,
     Detach,
     Logs(log_tool::Inspect),
-    Classic(bool),
     Quit,
     Close,
 }
@@ -683,15 +681,6 @@ impl Desktop {
                 s.focus(w, cx);
                 s.select_all(w, cx);
             }),
-            Cmd::Classic(with_sources) => {
-                if let Err(error) = self.open_classic(with_sources) {
-                    self.message = forensic_locale::ui_format!(
-                        "기존 앱을 열 수 없습니다. {error}",
-                        "Could not start Classic. {error}"
-                    );
-                }
-                cx.notify();
-            }
             Cmd::Quit => w.remove_window(),
             Cmd::Run(action) => self.work(Some(action), w, cx),
             Cmd::Theme(dark) => {

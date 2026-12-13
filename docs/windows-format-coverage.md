@@ -20,4 +20,4 @@ Search and export available headers, bodies, and attachments. Inspect available 
 - In an isolated Windows desktop, the test searched a ZIP, compared header bytes and attachment source locations, and exported an attachment. The EMLX view opened at the file's actual message offset after the length prefix. The EML, MBOX, and MSG UI regression tests also passed.
 - Both Windows x64 packages, compact and with runtime, opened an EMLX and displayed its subject in the message list.
 
-[.NET format tests](../tests/MailViewer.Verification/Program.Formats.cs) · [Windows UI tests](../tools/FlowSmoke/Program.Formats.cs) · [Rust CLI verification and samples](rust-mail-cli.md#verification)
+[.NET format tests](../tests/MailViewer.Verification/Program.Formats.cs) · [Desktop regression tests](../desktop/crates/view-logic/tests/flows.rs) · [Rust CLI verification and samples](rust-mail-cli.md#verification)

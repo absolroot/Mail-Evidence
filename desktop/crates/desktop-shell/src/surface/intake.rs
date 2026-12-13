@@ -626,13 +626,6 @@ impl Desktop {
                         cx,
                     )))
             });
-        let side = side.child(row().px(px(12.)).mt(px(8.)).child(p.button(
-            "external-link",
-            tr("기존 앱 열기", "Open Classic"),
-            false,
-            Cmd::Classic(false),
-            cx,
-        )));
         p.panel().flex_row().flex_1().child(side).child(main)
     }
 }

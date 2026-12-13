@@ -5,6 +5,17 @@ using System.Text.Json;
 
 [assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
 
+if (args is ["--offline-html"])
+{
+    if (!Console.IsInputRedirected) return;
+    var reader = new Thread(() => new System.Windows.Application().Run(new OfflineReader()));
+    reader.SetApartmentState(ApartmentState.STA);
+    reader.Start();
+    reader.Join();
+    return;
+}
+if (args.Length != 0 || !Console.IsInputRedirected) return;
+
 // A session owns the read-only handles for the lifetime of this child.
 // Frames use a little-endian u32 length followed by a type octet and payload.
 using var input = new BinaryReader(Console.OpenStandardInput());

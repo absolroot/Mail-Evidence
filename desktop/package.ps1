@@ -15,7 +15,7 @@ foreach ($key in 'CARGO_ENCODED_RUSTFLAGS','CARGO_PROFILE_QUICK_DEBUG','CFLAGS',
 }
 try {
     . ./release-env.ps1 -TargetDir $TargetDir
-    $classic=Join-Path $temp.FullName 'classic'
+    $workersDir=Join-Path $temp.FullName 'workers'
     $mail=Test-Path 'apps/mail-desktop/Cargo.toml'
     $native=if($mail){'../third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native'}else{'../modules/EvidenceImage/Logical/Native'}
     if(!(Test-Path "$native/NtfsTracer.libewf.dll") -or (!$mail -and !(Test-Path "$native/NtfsTracer.libewf.x86.dll"))){
@@ -23,22 +23,21 @@ try {
     }
     ./build.ps1 -TargetDir $TargetDir -Test
     if($mail){
-        & ../tools/publish-mail-evidence.ps1 -Variant Both -OutputDirectory $classic -WorkerPath "$TargetDir/quick/mail-evidence-preview.exe" -FormatWorkerPath "$TargetDir/quick/mailviewer-engine.exe" -RuntimeVersion $RuntimeVersion
         foreach($variant in 'compact','standalone'){
             $bundled=($variant -eq 'standalone').ToString().ToLowerInvariant()
-            dotnet publish workers/MailBridge --artifacts-path "$temp/dotnet-$variant" -c Release -r win-x64 --self-contained $bundled "-p:RuntimeFrameworkVersion=$RuntimeVersion" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:EnableCompressionInSingleFile=$bundled" -p:DebugType=None -p:DebugSymbols=false -o "$classic/bridge-$variant"
+            dotnet publish workers/MailBridge --artifacts-path "$temp/dotnet-$variant" -c Release -r win-x64 "-p:SelfContained=$bundled" "-p:PublishSelfContained=$bundled" "-p:RuntimeFrameworkVersion=$RuntimeVersion" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:EnableCompressionInSingleFile=$bundled" -p:DebugType=None -p:DebugSymbols=false -o "$workersDir/bridge-$variant"
         }
         $packages=((dotnet nuget locals global-packages --list) -split ': ',2)[1].Trim()
         $runtime="$packages/microsoft.netcore.app.runtime.win-x64/$RuntimeVersion"
-        $null=[IO.Directory]::CreateDirectory("$classic/runtime")
-        Copy-Item "$runtime/LICENSE.TXT" "$classic/runtime/dotnet-LICENSE.txt"
-        Copy-Item "$runtime/THIRD-PARTY-NOTICES.TXT" "$classic/runtime/dotnet-THIRD-PARTY-NOTICES.txt"
-        Copy-Item "$packages/microsoft.windowsdesktop.app.runtime.win-x64/$RuntimeVersion/LICENSE" "$classic/runtime/windowsdesktop-LICENSE.txt"
-        Invoke-WebRequest "https://raw.githubusercontent.com/dotnet/wpf/v$RuntimeVersion/THIRD-PARTY-NOTICES.TXT" -OutFile "$classic/runtime/WPF-THIRD-PARTY-NOTICES.txt"
+        $null=[IO.Directory]::CreateDirectory("$workersDir/runtime")
+        Copy-Item "$runtime/LICENSE.TXT" "$workersDir/runtime/dotnet-LICENSE.txt"
+        Copy-Item "$runtime/THIRD-PARTY-NOTICES.TXT" "$workersDir/runtime/dotnet-THIRD-PARTY-NOTICES.txt"
+        Copy-Item "$packages/microsoft.windowsdesktop.app.runtime.win-x64/$RuntimeVersion/LICENSE" "$workersDir/runtime/windowsdesktop-LICENSE.txt"
+        Invoke-WebRequest "https://raw.githubusercontent.com/dotnet/wpf/v$RuntimeVersion/THIRD-PARTY-NOTICES.TXT" -OutFile "$workersDir/runtime/WPF-THIRD-PARTY-NOTICES.txt"
     }else{
-        python -B ../scripts/package-windows.py $classic --runtime-version $RuntimeVersion
+        python -B ../scripts/package-windows.py $workersDir --runtime-version $RuntimeVersion
     }
-    python -B bundle.py $classic "$TargetDir/quick" "$temp/release"
+    python -B bundle.py $workersDir "$TargetDir/quick" "$temp/release"
     Copy-Item -LiteralPath "$temp/release" -Destination $output -Recurse
 } finally {
     foreach ($key in $previous.Keys) {
