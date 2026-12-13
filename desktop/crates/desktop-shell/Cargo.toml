@@ -1,0 +1,23 @@
+[package]
+name = "desktop-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+capture = ["forensic-ui/capture", "gpui-kit/test-support", "gpui-pre/test-support","gpui-pre-windows/test-support", "dep:raw-window-handle"]
+
+[dependencies]
+forensic-locale = { path = "../forensic-locale" }
+forensic-ui = { path = "../forensic-ui" }
+gpui-kit.workspace = true
+gpui-pre = "=0.3.15"
+gpui-pre-windows = "=0.3.15"
+raw-window-handle = { version="0.6", optional=true }
+anyhow.workspace = true
+view-logic.workspace = true
+rfd = "0.18"
+chrono = "0.4"
+windows-sys = {version="=0.61.2", features=["Win32_Storage_FileSystem","Win32_UI_WindowsAndMessaging","Win32_Graphics_Gdi"]}
+image = { version = "0.25", default-features = false, features=["png"] }

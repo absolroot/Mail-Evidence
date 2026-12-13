@@ -1,0 +1,283 @@
+{
+  "mail-search": {
+    "size": [
+      1080,
+      901
+    ],
+    "frames": 25,
+    "ms": 4790,
+    "clicks": [
+      [
+        1409,
+        642,
+        160
+      ],
+      [
+        2539,
+        418,
+        160
+      ]
+    ],
+    "gif": "5ffce6cddefb4f52d7fb9e6160b57ffcfa294fdfd5621fe5f05c455ee27e2a7e",
+    "png": "69cb9e5e5301e83180b0c89ba336a3d502e0558cb5eb020f38a6fb10e66e99a1",
+    "scenes": [
+      "start",
+      "matches",
+      "matches"
+    ],
+    "hold": {
+      "focus": 190,
+      "typing": 210,
+      "query": 340
+    },
+    "cover": [
+      [
+        [
+          21,
+          80,
+          962,
+          819
+        ],
+        [
+          0,
+          0,
+          1080,
+          847
+        ]
+      ]
+    ],
+    "rests": {
+      "start": 543,
+      "focus": 1657,
+      "typing": 1830,
+      "query": 2070,
+      "matches": 3748
+    },
+    "poster_ms": 3748,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 306,
+      "views": {
+        "start": [
+          12,
+          46,
+          538
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "start": "Search across mailboxes",
+      "matches": "Matching messages from all selected mailboxes"
+    }
+  },
+  "mail-preview": {
+    "size": [
+      1080,
+      840
+    ],
+    "frames": 23,
+    "ms": 6770,
+    "clicks": [
+      [
+        1774,
+        243,
+        152
+      ],
+      [
+        4174,
+        544,
+        291
+      ]
+    ],
+    "gif": "a31d6d327123a177ed01ec1e963812ab46d0c587363bff5f42ad1df916ecf244",
+    "png": "5f695f4e885dbaa42e75eef5d5893d2a2991ac0a634898e597cd4d4bcd8038a7",
+    "scenes": [
+      "message",
+      "map",
+      "map"
+    ],
+    "hold": {
+      "message": 1670,
+      "files": 2200,
+      "map": 2800
+    },
+    "cover": [
+      [
+        [
+          962,
+          168,
+          2221,
+          1083
+        ],
+        [
+          0,
+          0,
+          1080,
+          786
+        ]
+      ]
+    ],
+    "rests": {
+      "message": 726,
+      "files": 2896,
+      "map": 5557
+    },
+    "poster_ms": 5557,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 284,
+      "views": {
+        "message": [
+          550,
+          96,
+          719
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "message": "Attachments in the selected message",
+      "files": "Switch between attached files",
+      "map": "Preview images in the reading pane"
+    }
+  },
+  "mail-header": {
+    "size": [
+      1080,
+      1001
+    ],
+    "frames": 12,
+    "ms": 4920,
+    "clicks": [
+      [
+        2322,
+        1031,
+        523
+      ]
+    ],
+    "gif": "dff928fd916c4582cdcfc27f0b22290eebbbd918f658f15025607339ab583823",
+    "png": "050c408c83710f967d0dc35b2217522c3062bcb4c7e173ca29acf127e402f9e9",
+    "scenes": [
+      "headers",
+      "subject",
+      "subject"
+    ],
+    "hold": {
+      "headers": 2300,
+      "subject": 2800
+    },
+    "cover": [
+      [
+        [
+          962,
+          168,
+          2221,
+          1270
+        ],
+        [
+          0,
+          0,
+          1080,
+          947
+        ]
+      ]
+    ],
+    "rests": {
+      "headers": 1000,
+      "subject": 3704
+    },
+    "poster_ms": 3704,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 342,
+      "views": {
+        "headers": [
+          550,
+          96,
+          719
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "headers": "Locate a header in the original message",
+      "subject": "Source bytes for the subject header"
+    }
+  },
+  "mail-finding": {
+    "size": [
+      1080,
+      979
+    ],
+    "frames": 23,
+    "ms": 6730,
+    "clicks": [
+      [
+        1687,
+        544,
+        296
+      ],
+      [
+        4217,
+        925,
+        852
+      ]
+    ],
+    "gif": "4dc065e3eaebe98b1b85f282f38238eddfc6dfa9abb8f5f862fb1e64779ba6a2",
+    "png": "1dca17b6b56bb90e61abc0e7a835cc9923c4313042eb2569793577e9112d6e8a",
+    "scenes": [
+      "findings",
+      "hex",
+      "hex"
+    ],
+    "hold": {
+      "findings": 1570,
+      "length": 2350,
+      "hex": 2700
+    },
+    "cover": [
+      [
+        [
+          962,
+          168,
+          2221,
+          1246
+        ],
+        [
+          0,
+          0,
+          1080,
+          925
+        ]
+      ]
+    ],
+    "rests": {
+      "findings": 683,
+      "length": 2874,
+      "hex": 5557
+    },
+    "poster_ms": 5557,
+    "playback_speed": 1.15,
+    "focus": {
+      "basis": 1280,
+      "height": 334,
+      "views": {
+        "findings": [
+          550,
+          96,
+          719
+        ]
+      },
+      "locked": true
+    },
+    "cues": {
+      "findings": "Review attachment findings",
+      "length": "Declared length exceeds the available data",
+      "hex": "Length field in the decoded attachment"
+    }
+  }
+}

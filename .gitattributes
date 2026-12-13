@@ -7,3 +7,10 @@
 *.png -text
 *.ico -text
 *.gz -text
+
+docs/media/features/*.gif -text
+docs/media/features/*.png -text
+docs/media/features/*.json text eol=lf
+docs/media/features/*.svg text eol=lf
+README*.md text eol=lf
+desktop/tools/samples/*.mbox -text -diff

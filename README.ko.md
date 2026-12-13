@@ -6,6 +6,14 @@
 
 <h3 align="center">분석 경험을 고려한 사용자 친화적인 이메일 분석 도구</h3>
 
+<!-- showcase:languages -->
+<p align="center">
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-dark.svg"><img src="docs/media/features/en-light.svg" alt="English" height="32"></picture></a>
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-active-dark.svg"><img src="docs/media/features/ko-active-light.svg" alt="한국어" height="32"></picture></strong>
+  <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-dark.svg"><img src="docs/media/features/ja-light.svg" alt="日本語" height="32"></picture></a>
+</p>
+<!-- /showcase:languages -->
+
 <p align="center">Mail Evidence는 익숙한 메일 화면에서 증거를 살펴볼 수 있는 Windows 앱입니다. 메일 파일과 폴더를 열거나 NTFS 디스크 이미지에서 메일을 추출할 수 있습니다. 첨부 미리보기를 확인하고, 이상 징후가 보이면 근거가 된 헤더나 원본 바이트까지 대조할 수 있습니다.</p>
 
 <p align="center">
@@ -15,21 +23,37 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 라이선스"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-compact.zip">Windows x64 경량판 1.6.0</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-standalone.zip">Windows x64 런타임 포함판 1.6.0</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-compact.zip">Windows x64 경량판 1.6.0</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-standalone.zip">Windows x64 런타임 포함판 1.6.0</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#시작하기">시작하기</a> · <a href="#조사-기능">조사 기능</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ja.md">日本語</a></p>
+> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [실행 파일과 지원 기능](desktop/README.md#ko)
+
+<!-- showcase:mail-walkthrough -->
+<p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Mail Evidence에서 메일을 검색하고 첨부 이미지와 이상 징후를 확인하는 과정"></a></p>
+<!-- /showcase:mail-walkthrough -->
 
 ## 조사 기능
-
-[![전체 메일 검색부터 첨부 미리보기, 이상 징후와 HEX까지 포인터로 따라가는 영어 데모](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
 
 영어 데모에 사용한 [샘플 메일함 24통](tests/fixtures/readme-demo/)을 열어 이미지 미리보기와 이상 징후를 직접 확인할 수 있습니다.
 
 - 폴더, 메일 목록, 읽기 창을 한 화면에 두고 입력과 동시에 검색합니다. 중요한 메일은 북마크하거나 상단에 고정할 수 있습니다.
+
+<!-- showcase:mail-search -->
+<p align="center"><a href="docs/media/features/mail-search.png"><img src="docs/media/features/mail-search.gif" width="720" alt="여러 편지함에서 검색어와 일치하는 메일을 모아 보여 주는 화면"></a></p>
+<!-- /showcase:mail-search -->
+
 - 메일 파일과 폴더를 함께 열고, NTFS 디스크 이미지에서 필요한 메일을 골라 추출합니다. Windows 앱에서 구형 PST, Outlook Express의 DBX·MBX, Apple Mail의 EMLX도 직접 열 수 있습니다.
 - 첨부를 미리 보고, 이상 징후에서 헤더·링크 주소·파일 바이트를 대조합니다. 같은 주소, URL, Message-ID, 첨부 SHA-256이 나온 메일을 다시 찾을 수 있습니다.
+
+<!-- showcase:mail-preview -->
+<p align="center"><a href="docs/media/features/mail-preview.png"><img src="docs/media/features/mail-preview.gif" width="720" alt="한 메일에 첨부된 포스터와 배치도를 번갈아 미리 보는 화면"></a></p>
+<!-- /showcase:mail-preview -->
+
+<!-- showcase:mail-header -->
+<p align="center"><a href="docs/media/features/mail-header.png"><img src="docs/media/features/mail-header.gif" width="720" alt="제목 헤더를 선택하면 MBOX 원본에서 해당 바이트가 강조되는 화면"></a></p>
+<!-- /showcase:mail-header -->
+
 - 원본은 읽기 전용으로 엽니다. 메일, 검색 결과, 첨부를 내보내고 저장 파일의 길이와 SHA-256을 다시 확인할 수 있습니다.
 
 ## 시작하기
@@ -37,8 +61,6 @@
 1. Windows x64 ZIP을 풀고 `MailEvidence.exe`를 실행합니다. 경량판에는 [.NET 10 Desktop Runtime(x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)이 필요합니다.
 2. **메일 자료 열기**에서 파일이나 폴더를 추가하고 **분석 시작**을 누릅니다. Outlook 파일의 위치를 모르면 **이 PC에서 메일 파일 찾기…** 메뉴를 사용하세요. [디스크 이미지에서 메일 찾기](docs/disk-image-mail.md)
 3. **전체**에서 메일을 검색하거나 **이상 징후**에서 확인할 메일을 고릅니다. 바로 시험하려면 [합성 샘플](tests/fixtures/README.md)을 열어 보세요.
-
-GIF와 같은 자료로 따라 하려면 [샘플 메일함](tests/fixtures/readme-demo/README.md)에서 `Inbox.mbox`와 `Sent.mbox`를 내려받으세요. **메일 자료 열기**에서 두 파일을 함께 선택하고 **분석 시작**을 누르면 메일 24통을 볼 수 있습니다.
 
 HTML 본문은 외부 이미지, 스크립트와 링크 이동을 기본 차단합니다. HTML 표시에 [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)을 사용합니다.
 
@@ -106,6 +128,10 @@ Windows 앱은 읽을 수 있는 NTFS 볼륨에서 EML·MBOX·MSG·PST·OST와 D
 
 이상 징후는 조사에 참고할 관측값입니다. 정상 고객지원 주소나 추적 링크에서도 차이가 생길 수 있습니다. SPF·DKIM·DMARC는 헤더에 기록된 값을 신뢰 미확인으로 표시합니다. [규칙과 판독 범위](docs/investigation-rules.md) · [첨부 시그니처](docs/attachment-signatures.md)
 
+<!-- showcase:mail-finding -->
+<p align="center"><a href="docs/media/features/mail-finding.png"><img src="docs/media/features/mail-finding.gif" width="720" alt="PNG 파일의 길이 오류를 확인하고 해당 필드를 Hex로 여는 화면"></a></p>
+<!-- /showcase:mail-finding -->
+
 ## 샘플로 확인하기
 
 [첨부 구조 샘플](tests/fixtures/attachment-boundaries/02-mixed.eml)을 열고 **이상 징후**에서 `invalid-idat.png`를 선택하세요. PNG의 IDAT 청크에는 **8,200바이트**가 기록돼 있지만, 남은 공간은 **최대 37바이트**입니다. **첨부 HEX 자세히 보기**에서 디코딩한 첨부의 `0x21` 위치를 확인할 수 있습니다.
@@ -127,7 +153,7 @@ dotnet run --project tests/MailViewer.Verification -c Release -- --synthetic-onl
 
 [CLI 명령](docs/rust-mail-cli.md) · [샘플과 검증 명령](tests/fixtures/README.md) · [화면 검증](docs/ui-verification.md) · [EWF DLL 빌드](third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/README.md) · [라이선스 고지](licenses/)
 
-Windows 배포는 `tools/publish-mail-evidence.ps1`을 사용합니다. 영어 스크린샷과 GIF는 Windows에서 위 명령으로 첨부 미리보기 모듈을 빌드하고 Pillow를 설치한 뒤 `python tools/update-readme-media.py`로 갱신할 수 있습니다.
+Windows 통합 배포와 영어 GIF 제작은 [빌드 안내](desktop/README.md#building-from-the-repository-root)를 참고하세요.
 
 ## 표시 언어
 

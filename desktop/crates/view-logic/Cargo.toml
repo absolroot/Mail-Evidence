@@ -1,0 +1,17 @@
+[package]
+name = "view-logic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+forensic-locale = { path = "../forensic-locale" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rusqlite = {version = "=0.37.0",features = ["bundled"]}
+tempfile = "3"
+sha2 = "0.10"
+chrono = "0.4"
+csv = "1"

@@ -6,6 +6,14 @@
 
 <h3 align="center">調査の進めやすさを重視したメール分析ツール</h3>
 
+<!-- showcase:languages -->
+<p align="center">
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-dark.svg"><img src="docs/media/features/en-light.svg" alt="English" height="32"></picture></a>
+  <a href="README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-dark.svg"><img src="docs/media/features/ko-light.svg" alt="한국어" height="32"></picture></a>
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-active-dark.svg"><img src="docs/media/features/ja-active-light.svg" alt="日本語" height="32"></picture></strong>
+</p>
+<!-- /showcase:languages -->
+
 <p align="center">Mail Evidence は、使い慣れたメール画面で証拠を調べられる Windows アプリです。メールファイルやフォルダーを開いたり、NTFS ディスクイメージからメールを抽出したりできます。添付ファイルをプレビューし、異常が見つかったら根拠となるヘッダーや元のバイト列まで確認できます。</p>
 
 <p align="center">
@@ -15,21 +23,37 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 ライセンス"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-compact.zip">Windows x64 軽量版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-standalone.zip">Windows x64 ランタイム同梱版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-compact.zip">Windows x64 軽量版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-standalone.zip">Windows x64 ランタイム同梱版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#使い方">使い方</a> · <a href="#調査機能">調査機能</a> · <a href="#対応形式">対応形式</a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.ko.md">한국어</a></p>
+> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [実行ファイルと対応機能](desktop/README.md#ja)
+
+<!-- showcase:mail-walkthrough -->
+<p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Mail Evidence でメールを検索し、添付画像と異常の兆候を確認する操作"></a></p>
+<!-- /showcase:mail-walkthrough -->
 
 ## 調査機能
-
-[![ポインターでメール検索、添付ファイルのプレビュー、異常の根拠から16進表示までをたどる英語版の操作デモ](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
 
 デモと同じ[サンプルメール 24 通](tests/fixtures/readme-demo/)で、画像のプレビューや異常の根拠を確認できます。
 
 - フォルダー、メール一覧、閲覧ペインを一つの画面に表示します。入力に合わせて検索結果が絞られ、後で確認するメールは固定したり、ブックマークを付けたりできます。
+
+<!-- showcase:mail-search -->
+<p align="center"><a href="docs/media/features/mail-search.png"><img src="docs/media/features/mail-search.gif" width="720" alt="複数のメールボックスの検索結果を一覧で表示する画面"></a></p>
+<!-- /showcase:mail-search -->
+
 - メールファイルやフォルダーをまとめて開きます。NTFS イメージから必要なメールも抽出できます。Windows アプリでは旧形式の PST、Outlook Express の DBX・MBX、Apple Mail の EMLX も開けます。
 - 添付ファイルをプレビューし、異常の根拠となったヘッダー、リンク先、バイト列を確認できます。同じアドレス、URL、Message-ID、添付ファイルの SHA-256 で別のメールを探せます。
+
+<!-- showcase:mail-preview -->
+<p align="center"><a href="docs/media/features/mail-preview.png"><img src="docs/media/features/mail-preview.gif" width="720" alt="同じメールに添付されたポスターと会場図を切り替える画面"></a></p>
+<!-- /showcase:mail-preview -->
+
+<!-- showcase:mail-header -->
+<p align="center"><a href="docs/media/features/mail-header.png"><img src="docs/media/features/mail-header.gif" width="720" alt="MBOX ファイルで件名ヘッダーのバイト列を選択した画面"></a></p>
+<!-- /showcase:mail-header -->
+
 - 元の資料は読み取り専用で開きます。メールや検索結果、添付ファイルを書き出し、保存したファイルのサイズと SHA-256 を検証できます。
 
 ## 使い方
@@ -37,8 +61,6 @@
 1. Windows x64 用の ZIP を展開して `MailEvidence.exe` を起動します。軽量版には [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) が必要です。
 2. **メールデータを開く**画面でファイルかフォルダーを選び、**分析を開始**を押します。Outlook の保存先を調べるには **この PC でメールファイルを探す…** を使います。[ディスクイメージからメールを開く](docs/disk-image-mail.md)
 3. **すべてのメール**で検索するか、**異常の兆候**に表示されたメールを選びます。[サンプルメール](tests/fixtures/README.md)でも試せます。
-
-GIF と同じ手順を試すには、[デモ用メールボックス](tests/fixtures/readme-demo/README.md)から `Inbox.mbox` と `Sent.mbox` をダウンロードします。2 つのファイルをまとめて選択して分析すると、24 通のメールを確認できます。
 
 HTML 本文では外部画像、スクリプト、リンク先への移動が既定でブロックされます。HTML 表示には [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) を使います。
 
@@ -106,6 +128,10 @@ PST・OST は 1 ファイルあたり最大 **2 GiB** です。512 バイトペ�
 
 検出結果は調査の手掛かりです。サポート窓口の返信先や計測用のリンクでも違いが出る場合があります。SPF・DKIM・DMARC はヘッダーに記録された値を表示し、信頼性は未確認と示します。[判定ルールと制限](docs/investigation-rules.md) · [ファイルのシグネチャ](docs/attachment-signatures.md)
 
+<!-- showcase:mail-finding -->
+<p align="center"><a href="docs/media/features/mail-finding.png"><img src="docs/media/features/mail-finding.gif" width="720" alt="PNG の長さフィールドの異常を検出し、該当箇所を 16 進表示で開く画面"></a></p>
+<!-- /showcase:mail-finding -->
+
 ## サンプルで試す
 
 [添付ファイルの検証用メール](tests/fixtures/attachment-boundaries/02-mixed.eml)を開き、**異常の兆候**で `invalid-idat.png` を選びます。PNG の IDAT チャンクには **8,200 バイト**と記録されていますが、残りの領域は **最大 37 バイト**です。**添付ファイルの 16 進表示を開く**を選ぶと、デコード後の `0x21` を確認できます。
@@ -127,7 +153,7 @@ dotnet run --project tests/MailViewer.Verification -c Release -- --synthetic-onl
 
 [CLI のコマンド](docs/rust-mail-cli.md) · [検証用データとテスト手順](tests/fixtures/README.md) · [画面の検証](docs/ui-verification.md) · [EWF DLL のビルド](third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/README.md) · [ライセンス](licenses/)
 
-Windows 用の配布ファイルは `tools/publish-mail-evidence.ps1` で作成できます。英語の画面画像と GIF の更新は、Windows で上記の手順に従ってプレビューワーカーをビルドし、Pillow をインストールしてから `python tools/update-readme-media.py` を実行します。
+Windows 版のパッケージ作成と英語版 GIF の更新手順は[ビルドガイド](desktop/README.md#building-from-the-repository-root)をご覧ください。
 
 ## 表示言語
 

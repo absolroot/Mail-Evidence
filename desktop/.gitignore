@@ -1,0 +1,5 @@
+/target/
+/review/
+**/bin/
+**/obj/
+*.user

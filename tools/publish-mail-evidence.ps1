@@ -4,7 +4,8 @@ param(
     [ValidateSet('Compact', 'Standalone', 'Both')]
     [string] $Variant = 'Compact',
     [string] $WorkerPath,
-    [string] $FormatWorkerPath
+    [string] $FormatWorkerPath,
+    [string] $RuntimeVersion = "10.0.11"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,7 +56,7 @@ try {
         $bundleCompression = $standalone.ToString().ToLowerInvariant()
         $destination = Join-Path $output $name.ToLowerInvariant()
         & dotnet publish $project -c Release -r win-x64 $runtimeOption `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            "-p:RuntimeFrameworkVersion=$RuntimeVersion" -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             "-p:EnableCompressionInSingleFile=$bundleCompression" -p:DebugType=None -p:PublishDocumentationFiles=false `
             "-p:CompressedAttachmentPreviewWorker=$compressedWorker" "-p:MailFormatWorker=$($formatWorker.FullName)" -o $destination
         if ($LASTEXITCODE -ne 0) { throw "Publishing $name failed with exit code $LASTEXITCODE." }

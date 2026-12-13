@@ -1,0 +1,16 @@
+Incomplete mailbox prefix
+
+From test@example.com Fri Nov 21 16:20:00 2025
+From: Sample Sender <test@example.com>
+To: Analyst <review@example.com>
+Subject: Partial message example
+Date: Fri, 21 Nov 2025 16:20:00 +0000
+Message-ID: <partial@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="sample-preview"
+
+--sample-preview
+Content-Type: text/plain; charset=utf-8
+
+The next boundary is intentionally missing.
+

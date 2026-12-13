@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MailCorePath Condition="'$(MailCorePath)' == ''">../../../src/MailViewer.Core/MailViewer.Core.csproj</MailCorePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/MailViewer.App/FolderSourceSearch.cs" Link="FolderSourceSearch.cs" />
+    <Compile Include="../../../src/MailViewer.App/OutlookSourceDiscovery.cs" Link="OutlookSourceDiscovery.cs" />
+    <Compile Include="../../../src/MailViewer.App/MailboxMarks.cs" Link="MailboxMarks.cs" />
+    <ProjectReference Include="$(MailCorePath)" />
+    <ProjectReference Include="../../../third_party/ntfs-tracer/modules/EvidenceImage/EvidenceImage.csproj" />
+  </ItemGroup>
+</Project>

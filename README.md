@@ -6,6 +6,14 @@
 
 <h3 align="center">A user-friendly email analysis tool built around the analyst’s workflow</h3>
 
+<!-- showcase:languages -->
+<p align="center">
+  <strong><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/en-active-dark.svg"><img src="docs/media/features/en-active-light.svg" alt="English" height="32"></picture></strong>
+  <a href="README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ko-dark.svg"><img src="docs/media/features/ko-light.svg" alt="한국어" height="32"></picture></a>
+  <a href="README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/features/ja-dark.svg"><img src="docs/media/features/ja-light.svg" alt="日本語" height="32"></picture></a>
+</p>
+<!-- /showcase:languages -->
+
 <p align="center">Mail Evidence is a Windows tool for examining email in a familiar inbox layout. Open mail files and folders or extract mail from an NTFS disk image. Preview attachments, spot anomalies, and trace findings to the original headers or bytes.</p>
 
 <p align="center">
@@ -15,21 +23,37 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 license"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-compact.zip">Windows x64 compact</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.6.0/Mail-Evidence-v1.6.0-win-x64-standalone.zip">Windows x64 with runtime</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-compact.zip">Windows x64 compact</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.7.0/Mail-Evidence-v1.7.0-win-x64-standalone.zip">Windows x64 with runtime</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.5.7/Mail-Evidence-CLI-v0.4.0-win-x64.zip">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#quick-start">Quick start</a> · <a href="#investigation-features">Investigation features</a> · <a href="#supported-inputs">Supported inputs</a></p>
 
-<p align="center"><a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a></p>
+> **Windows x64** · GPUI `mail-desktop.exe` · Classic `MailEvidence.exe` · [Executables and feature support](desktop/README.md#en)
+
+<!-- showcase:mail-walkthrough -->
+<p align="center"><a href="docs/media/features/mail-walkthrough.gif"><img src="docs/media/features/mail-walkthrough.gif" width="900" alt="Finding a message, previewing attachments and inspecting anomalies in Mail Evidence"></a></p>
+<!-- /showcase:mail-walkthrough -->
 
 ## Investigation features
-
-[![English walkthrough showing pointer clicks through search, attachment preview, anomaly evidence, and hex](docs/media/full-app-walkthrough-dark.gif)](docs/media/full-app-walkthrough-dark.gif)
 
 Open the [24-message sample mailbox](tests/fixtures/readme-demo/) to try the image previews and findings shown in the demo.
 
 - Browse folders, search as you type, and read the selected message in one window. Pin or bookmark messages for later.
+
+<!-- showcase:mail-search -->
+<p align="center"><a href="docs/media/features/mail-search.png"><img src="docs/media/features/mail-search.gif" width="720" alt="Matching messages from multiple mailboxes in a single results list"></a></p>
+<!-- /showcase:mail-search -->
+
 - Open mail files and folders together, or extract selected mail from an NTFS disk image. The Windows app also opens older PST files, Outlook Express DBX and MBX, and Apple Mail EMLX.
 - Preview attachments and inspect the headers, link destinations, or bytes behind a finding. Find other messages by exact address, URL, Message-ID, or attachment SHA-256.
+
+<!-- showcase:mail-preview -->
+<p align="center"><a href="docs/media/features/mail-preview.png"><img src="docs/media/features/mail-preview.gif" width="720" alt="Switching between a poster and a map attached to one message"></a></p>
+<!-- /showcase:mail-preview -->
+
+<!-- showcase:mail-header -->
+<p align="center"><a href="docs/media/features/mail-header.png"><img src="docs/media/features/mail-header.gif" width="720" alt="The subject header highlighted in the original MBOX file"></a></p>
+<!-- /showcase:mail-header -->
+
 - Open evidence read-only. Export selected messages, search results, or attachments and verify the saved sizes and SHA-256 hashes.
 
 ## Quick start
@@ -37,8 +61,6 @@ Open the [24-message sample mailbox](tests/fixtures/readme-demo/) to try the ima
 1. Extract the Windows x64 ZIP and run `MailEvidence.exe`. The compact edition requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 2. Choose files or a folder in **Open mail sources**, then select **Analyze**. Use **Find mail files on this PC…** to look in Outlook storage locations. [Open mail from a disk image](docs/disk-image-mail.md)
 3. Search in **All mail**, or review findings in **Anomalies**. Try the [sample messages](tests/fixtures/README.md) to see the workflow.
-
-To follow the GIF, download `Inbox.mbox` and `Sent.mbox` from the [24-message demo mailbox](tests/fixtures/readme-demo/README.md). Select both files in **Open mail sources** and choose **Analyze**.
 
 HTML messages block external images, scripts, and link navigation by default. HTML rendering uses [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).
 
@@ -106,6 +128,10 @@ Archive listings are limited to 64 KiB of preview output. The archive preview li
 
 A finding is an observation to look into. Support addresses and tracking links can also trigger a difference. SPF, DKIM, and DMARC results are shown as recorded in the headers, with trust unverified. [Rules and limits](docs/investigation-rules.md) · [Attachment signatures](docs/attachment-signatures.md)
 
+<!-- showcase:mail-finding -->
+<p align="center"><a href="docs/media/features/mail-finding.png"><img src="docs/media/features/mail-finding.gif" width="720" alt="Inspecting an invalid PNG length field in the attachment hex view"></a></p>
+<!-- /showcase:mail-finding -->
+
 ## Try it with a sample
 
 Open the [attachment sample](tests/fixtures/attachment-boundaries/02-mixed.eml) and select `invalid-idat.png` in **Anomalies**. The PNG declares **8,200 bytes** for the IDAT chunk. There is room for **at most 37 bytes**. **Open full attachment hex** displays the decoded bytes at `0x21`.
@@ -127,7 +153,7 @@ dotnet run --project tests/MailViewer.Verification -c Release -- --synthetic-onl
 
 [CLI commands](docs/rust-mail-cli.md) · [Fixtures and test commands](tests/fixtures/README.md) · [UI tests](docs/ui-verification.md) · [Build the EWF DLL](third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/README.md) · [Licenses](licenses/)
 
-Use `tools/publish-mail-evidence.ps1` to publish the Windows builds. To refresh the English README media on Windows, build the preview worker as shown above, install Pillow, and run `python tools/update-readme-media.py`.
+See the [build guide](desktop/README.md#building-from-the-repository-root) for the combined Windows packages and English README recordings.
 
 ## Display language
 

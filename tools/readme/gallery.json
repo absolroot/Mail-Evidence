@@ -1,0 +1,247 @@
+{
+  "width": 1080,
+  "playback_speed": 1.15,
+  "languages": {
+    "en": {
+      "name": "English",
+      "file": "README.md",
+      "aliases": [
+        "README.en.md"
+      ]
+    },
+    "ko": {
+      "name": "한국어",
+      "file": "README.ko.md"
+    },
+    "ja": {
+      "name": "日本語",
+      "file": "README.ja.md"
+    }
+  },
+  "groups": [
+    {
+      "id": "mail",
+      "capture": "mail",
+      "features": [
+        {
+          "id": "mail-search",
+          "scenes": [
+            "start",
+            "matches",
+            "matches"
+          ],
+          "copy": {
+            "ko": [
+              "통합 메일 검색",
+              "여러 편지함의 제목, 보낸 사람, 받는 사람, 본문, 첨부 파일명을 한 번에 검색할 수 있습니다.",
+              "여러 편지함에서 검색어와 일치하는 메일을 모아 보여 주는 화면"
+            ],
+            "en": [
+              "Mailbox search",
+              "Search subjects, senders, recipients, message bodies and attachment names across multiple mailboxes at once.",
+              "Matching messages from multiple mailboxes in a single results list"
+            ],
+            "ja": [
+              "メールの横断検索",
+              "複数のメールボックスを対象に、件名、差出人、宛先、本文、添付ファイル名をまとめて検索できます。",
+              "複数のメールボックスの検索結果を一覧で表示する画面"
+            ]
+          },
+          "hold": {
+            "focus": 190,
+            "typing": 210,
+            "query": 340
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 306,
+            "views": {
+              "start": [
+                12,
+                46,
+                538
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "start": "Search across mailboxes",
+            "matches": "Matching messages from all selected mailboxes"
+          }
+        },
+        {
+          "id": "mail-preview",
+          "scenes": [
+            "message",
+            "map",
+            "map"
+          ],
+          "copy": {
+            "ko": [
+              "첨부 파일 미리보기",
+              "파일을 따로 저장하지 않고 메일 안에서 첨부 이미지를 미리 볼 수 있습니다. 목록에서 다른 파일을 선택하면 같은 자리에서 미리보기가 바뀝니다.",
+              "한 메일에 첨부된 포스터와 배치도를 번갈아 미리 보는 화면"
+            ],
+            "en": [
+              "Attachment previews",
+              "Preview attached images without saving them first. Switch between files in the same message without leaving the reading pane.",
+              "Switching between a poster and a map attached to one message"
+            ],
+            "ja": [
+              "添付ファイルのプレビュー",
+              "添付画像を保存せずにメール内で確認できます。一覧で別のファイルを選ぶと、同じ場所でプレビューが切り替わります。",
+              "同じメールに添付されたポスターと会場図を切り替える画面"
+            ]
+          },
+          "hold": {
+            "message": 1670,
+            "files": 2200,
+            "map": 2800
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 284,
+            "views": {
+              "message": [
+                550,
+                96,
+                719
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "message": "Attachments in the selected message",
+            "files": "Switch between attached files",
+            "map": "Preview images in the reading pane"
+          }
+        },
+        {
+          "id": "mail-header",
+          "scenes": [
+            "headers",
+            "subject",
+            "subject"
+          ],
+          "copy": {
+            "ko": [
+              "메일 헤더 원문 대조",
+              "제목이나 발신자 같은 헤더 항목에서 원본 메일의 해당 위치로 바로 이동해 실제로 저장된 바이트를 확인할 수 있습니다.",
+              "제목 헤더를 선택하면 MBOX 원본에서 해당 바이트가 강조되는 화면"
+            ],
+            "en": [
+              "Original message headers",
+              "Trace a subject, sender or other header field to its position in the original message and inspect the exact bytes stored there.",
+              "The subject header highlighted in the original MBOX file"
+            ],
+            "ja": [
+              "メールヘッダーの原文照合",
+              "件名や差出人などの項目から元のメールの該当箇所に移動し、実際に記録されたバイト列を確認できます。",
+              "MBOX ファイルで件名ヘッダーのバイト列を選択した画面"
+            ]
+          },
+          "hold": {
+            "headers": 2300,
+            "subject": 2800
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 342,
+            "views": {
+              "headers": [
+                550,
+                96,
+                719
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "headers": "Locate a header in the original message",
+            "subject": "Source bytes for the subject header"
+          }
+        },
+        {
+          "id": "mail-finding",
+          "scenes": [
+            "findings",
+            "hex",
+            "hex"
+          ],
+          "copy": {
+            "ko": [
+              "첨부 파일 구조 검사",
+              "파일 형식이 확장자와 다르거나 내부에 기록된 길이가 실제 크기를 초과하면 해당 항목을 표시합니다. 문제가 발견된 위치와 바이트를 함께 확인할 수 있습니다.",
+              "PNG 파일의 길이 오류를 확인하고 해당 필드를 Hex로 여는 화면"
+            ],
+            "en": [
+              "Attachment inspection",
+              "Spot files whose contents do not match their extension or whose declared lengths exceed the available data. Inspect the bytes at the affected offset.",
+              "Inspecting an invalid PNG length field in the attachment hex view"
+            ],
+            "ja": [
+              "添付ファイルの構造検査",
+              "拡張子と実際の形式が異なるファイルや、記録された長さがデータの範囲を超える箇所を検出します。該当する位置とバイト列も確認できます。",
+              "PNG の長さフィールドの異常を検出し、該当箇所を 16 進表示で開く画面"
+            ]
+          },
+          "hold": {
+            "findings": 1570,
+            "length": 2350,
+            "hex": 2700
+          },
+          "focus": {
+            "basis": 1280,
+            "height": 334,
+            "views": {
+              "findings": [
+                550,
+                96,
+                719
+              ]
+            },
+            "locked": true
+          },
+          "cues": {
+            "findings": "Review attachment findings",
+            "length": "Declared length exceeds the available data",
+            "hex": "Length field in the decoded attachment"
+          }
+        }
+      ],
+      "overview": {
+        "id": "mail-walkthrough",
+        "width": 1280,
+        "scenes": [
+          "start",
+          "return",
+          "map"
+        ],
+        "hold": {
+          "focus": 160,
+          "typing": 190,
+          "query": 280,
+          "message": 460,
+          "files": 1100,
+          "map": 1670,
+          "headers": 1120,
+          "subject": 1600,
+          "details": 330,
+          "body": 420,
+          "all": 350,
+          "flagged": 730,
+          "artwork": 400,
+          "findings": 600,
+          "length": 1520,
+          "hex": 1770
+        },
+        "copy": {
+          "ko": "Mail Evidence에서 메일을 검색하고 첨부 이미지와 이상 징후를 확인하는 과정",
+          "en": "Finding a message, previewing attachments and inspecting anomalies in Mail Evidence",
+          "ja": "Mail Evidence でメールを検索し、添付画像と異常の兆候を確認する操作"
+        }
+      },
+      "inline_media": true
+    }
+  ]
+}

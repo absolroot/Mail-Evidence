@@ -1,0 +1,16 @@
+[package]
+name = "forensic-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+capture = []
+
+[dependencies]
+forensic-locale = { path = "../forensic-locale" }
+unicode-segmentation = "1.14"
+image = {version="0.25",default-features=false,features=["png"]}
+gpui-kit = { workspace = true, features = ["tree-sitter"] }
+windows-sys = { version = "=0.61.2", features = ["Win32_System_LibraryLoader","Win32_Graphics_Gdi","Win32_UI_Shell","Win32_UI_Controls","Win32_UI_WindowsAndMessaging","Win32_Storage_FileSystem"] }

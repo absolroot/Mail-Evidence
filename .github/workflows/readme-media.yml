@@ -1,25 +1,23 @@
-name: Refresh README media
-
+name: Verify and refresh README recordings
 on:
   push:
     branches: [main]
     paths:
       - "README*.md"
+      - "desktop/**"
+      - "engine/**"
+      - "tools/readme/**"
+      - "docs/media/features/**"
+      - ".github/workflows/readme-media.yml"
       - "src/**"
       - "assets/**"
       - "third_party/**"
-      - "tests/fixtures/readme-demo/**"
       - "preview/**"
-      - "tools/FlowSmoke/**"
-      - "tools/probe-windows-desktop.py"
-      - "tools/run-flow-smoke.py"
-      - "tools/update-readme-media.py"
-      - ".github/workflows/readme-media.yml"
+      - "tests/fixtures/readme-demo/**"
   workflow_dispatch:
 
 permissions:
   contents: read
-
 concurrency:
   group: readme-media
   cancel-in-progress: true
@@ -29,36 +27,50 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    runs-on: windows-latest
-    timeout-minutes: 18
+    runs-on: windows-2025
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: "10.0.x"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
-      - name: Build the attachment preview worker
+      - name: Check supplied recordings or capture the English desktop
+        shell: pwsh
         env:
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: "0"
-          CARGO_PROFILE_RELEASE_LTO: "off"
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-        run: |
-          rustup update stable --no-self-update
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cargo +stable build --manifest-path preview/Cargo.toml --release --locked
-      - name: Capture the English app and rebuild the README media
+          CARGO_PROFILE_QUICK_OPT_LEVEL: '1'
+          CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
+          PYTHONUTF8: '1'
+          BASE_SHA: ${{ github.event.before }}
         run: |
           python -m pip install Pillow==11.0.0
-          python tools/update-readme-media.py
-      - name: Publish only the generated PNGs and GIF
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
+          $supplied=$false
+          if ($env:BASE_SHA -match '^[0-9a-f]{40}$' -and $env:BASE_SHA -eq (git rev-parse HEAD^)) {
+            $gifs=@(git diff --name-only $env:BASE_SHA HEAD -- 'docs/media/features/*.gif')
+            $supplied=$gifs.Count -eq 5
+          }
+          if ($supplied) {
+            ./tools/readme/update.ps1 -Check
+          } else {
+            rustup update stable --no-self-update
+            if ($LASTEXITCODE) {exit $LASTEXITCODE}
+            ./tools/readme/update.ps1
+          }
+      - name: Publish verified media only when changed
+        shell: pwsh
         run: |
-          git add -- docs/media/attachment-preview-dark.png docs/media/anomaly-evidence-dark.png docs/media/full-app-walkthrough-dark.gif
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git add -- docs/media/features
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
           git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) { exit 0 }
-          if ($LASTEXITCODE -ne 1) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE -eq 0) {exit 0}
+          if ($LASTEXITCODE -ne 1) {exit $LASTEXITCODE}
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh English README media'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($LASTEXITCODE) {exit $LASTEXITCODE}
           git push origin HEAD:refs/heads/main
