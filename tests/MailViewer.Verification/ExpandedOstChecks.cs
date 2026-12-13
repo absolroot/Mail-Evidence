@@ -12,7 +12,7 @@ internal static partial class Program
     private static void AddExpandedOstChecks(List<(string Name, Action Test)> cases, string root, string output,
         bool requireFixtures)
     {
-        var fixtures = Path.Combine(root, "Mail-Viewer", "tests", "fixtures");
+        var fixtures = Path.Combine(root, "tests", "fixtures");
         var oracle = JsonSerializer.Deserialize<ExpandedOstOracle>(
             File.ReadAllText(Path.Combine(fixtures, "ost-expanded-oracle.json")),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ??
