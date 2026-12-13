@@ -55,8 +55,8 @@ jobs:
           if ($env:BASE_SHA -match '^[0-9a-f]{40}$' -and $env:BASE_SHA -eq (git rev-parse HEAD^)) {
             $gifs=@(git diff --name-only $env:BASE_SHA HEAD -- 'docs/media/features/*.gif')
             if ($LASTEXITCODE) {exit $LASTEXITCODE}
-            # Packaging, workflow and Classic test changes do not change the recorded interface.
-            $inputs = @('README*.md', 'desktop', 'engine', 'tools/readme', 'docs/media/features',
+            # Verify media-only updates without re-recording unchanged scenes on the runner.
+            $inputs = @('README*.md', 'desktop', 'engine', 'tools/readme',
                         'src', 'assets', 'third_party/ntfs-tracer/modules', 'preview', 'tests/fixtures/readme-demo',
                         ':(exclude)desktop/README.md', ':(exclude)desktop/bundle.py', ':(exclude)desktop/package.ps1')
             $captureChanges = @(git diff --name-only $env:BASE_SHA HEAD -- @inputs)
@@ -68,11 +68,19 @@ jobs:
           } else {
             rustup update stable --no-self-update
             if ($LASTEXITCODE) {exit $LASTEXITCODE}
+            if (Get-Command Set-DisplayResolution -ErrorAction SilentlyContinue) {
+              try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop }
+              catch { Write-Warning "Could not resize this runner's display. The output size will be checked." }
+            }
             ./tools/readme/update.ps1
           }
       - name: Publish verified media only when changed
         shell: pwsh
         run: |
+          $walkthrough = (Get-Content 'docs/media/features/overviews.json' -Raw | ConvertFrom-Json).'mail-walkthrough'
+          if (($walkthrough.size -join 'x') -ne '1280x784') {
+            throw "Unexpected recording size $($walkthrough.size -join 'x'). Keeping the published walkthroughs."
+          }
           git add -- docs/media/features
           if ($LASTEXITCODE) {exit $LASTEXITCODE}
           git diff --cached --quiet
