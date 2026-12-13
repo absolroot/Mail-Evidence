@@ -16,14 +16,12 @@ public static partial class Program
     private static async Task RunReadmeDemo(string workspace, string output)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-        var root = Path.Combine(workspace, "Mail-Viewer");
-        if (!Directory.Exists(root)) root = workspace;
         const int messageCount = 24;
         const string featureSubject = "Harbor Market poster and booth map";
         const string anomalySubject = "Updated Harbor Market artwork";
         const string posterName = "market-poster.png";
         const string mapName = "market-stall-map.png";
-        var fixtures = Path.Combine(root, "tests", "fixtures", "readme-demo");
+        var fixtures = Path.Combine(workspace, "tests", "fixtures", "readme-demo");
         string[] paths = [Path.Combine(fixtures, "Inbox.mbox"), Path.Combine(fixtures, "Sent.mbox")];
         var window = new MainWindow(paths, Path.Combine(output, "marks"))
         {

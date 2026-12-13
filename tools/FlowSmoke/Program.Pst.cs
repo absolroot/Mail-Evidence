@@ -15,11 +15,11 @@ public static partial class Program
 {
     private static async Task RunPst(string workspace, string output, string? theme)
     {
-        var fixtures = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures");
+        var fixtures = Path.Combine(workspace, "tests", "fixtures");
         using var oracle = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(fixtures, "pst-oracle.json")));
         var tika = oracle.RootElement.GetProperty("tika");
         var attachmentSample = oracle.RootElement.GetProperty("attachment");
-        var tikaPath = Path.Combine(workspace, "Mail-Viewer-Research", "fixtures", tika.GetProperty("file").GetString()!);
+        var tikaPath = Path.Combine(workspace, "tests", "fixtures", "external", tika.GetProperty("file").GetString()!);
         var attachmentPath = Path.Combine(fixtures, "pst", attachmentSample.GetProperty("file").GetString()!);
         var originalHashes = new[] { tikaPath, attachmentPath }.ToDictionary(path => path, Hash);
         Require(originalHashes[tikaPath] == tika.GetProperty("sha256").GetString() &&

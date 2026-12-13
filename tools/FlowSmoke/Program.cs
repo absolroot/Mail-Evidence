@@ -27,7 +27,7 @@ public static partial class Program
     {
         if (args.Length is < 2 or > 4)
         {
-            Console.Error.WriteLine("FlowSmoke <Forensic workspace> <new output folder> [--light|--dark] [--msg|--pst|--ost|--ost-expanded|--investigation|--mailbox-folders|--mailbox-marks|--reader-attachments|--readme-demo]");
+            Console.Error.WriteLine("FlowSmoke <repository root> <new output folder> [--light|--dark] [--msg|--pst|--ost|--ost-expanded|--investigation|--mailbox-folders|--mailbox-marks|--reader-attachments|--readme-demo]");
             return 2;
         }
         var workspace = Path.GetFullPath(args[0]);
@@ -100,7 +100,7 @@ public static partial class Program
 
     private static async Task RunMixedFixtures(string workspace, string output, string? theme)
     {
-        var fixtures = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures");
+        var fixtures = Path.Combine(workspace, "tests", "fixtures");
         var window = new MainWindow([fixtures]) { ShowInTaskbar = false };
         window.Show();
         await Idle();
@@ -177,10 +177,10 @@ public static partial class Program
 
     private static async Task Run(string workspace, string output, string? theme)
     {
-        var eml = Path.Combine(workspace, "Mail-Viewer-Research", "evidence", "followup", "inputs",
+        var eml = Path.Combine(workspace, "tests", "fixtures", "external",
             "tika-multipart-attachments.eml");
-        var synthetic = Path.Combine(workspace, "Mail-Viewer-Research", "fixtures", "synthetic.mbox");
-        var archive = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures", "public-apache-tika.mbox");
+        var synthetic = Path.Combine(workspace, "tests", "fixtures", "synthetic", "synthetic.mbox");
+        var archive = Path.Combine(workspace, "tests", "fixtures", "external", "public-apache-tika.mbox");
         var inputs = new[] { eml, synthetic, archive };
         var originalHashes = inputs.ToDictionary(path => path, Hash);
         var log = new List<object>();

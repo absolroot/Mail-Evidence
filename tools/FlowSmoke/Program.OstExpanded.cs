@@ -14,7 +14,7 @@ public static partial class Program
 {
     private static async Task RunExpandedOst(string workspace, string output, string? theme, bool useVersion21)
     {
-        var fixtures = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures");
+        var fixtures = Path.Combine(workspace, "tests", "fixtures");
         using var oracle = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(fixtures, "ost-expanded-oracle.json")));
         var sample = oracle.RootElement.GetProperty("samples").EnumerateArray()
             .Single(value => value.GetProperty("file").GetString() == "SampleOstFile.ost");

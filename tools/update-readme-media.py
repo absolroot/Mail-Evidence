@@ -1,4 +1,4 @@
-"""Regenerate the English README media from a Windows WPF run."""
+"""Validate Classic captures and export the stills used by the documentation."""
 import argparse
 import json
 import os
@@ -7,42 +7,24 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-
-# A target is recorded in the screenshot that precedes the action.
 SCENES = (
-    ("01-mail.png", None, 1600),
-    ("02-typing.png", "search", 230),
-    ("03-search.png", None, 940),
-    ("04-attachments.png", "attachments", 1450),
-    ("05-preview.png", "preview", 1600),
-    ("06-expanded.png", "expand", 500),
-    ("06b-image.png", "file-info", 2050),
-    ("07-restored.png", "restore", 380),
-    ("08-all.png", "reset", 280),
-    ("09-anomaly-mailbox.png", "anomaly-mailbox", 950),
-    ("11-anomaly.png", "png-length", 2300),
-    ("12-hex.png", "hex", 2100),
-    ("13-return.png", "back", 850),
+    "01-mail.png",
+    "02-typing.png",
+    "03-search.png",
+    "04-attachments.png",
+    "05-preview.png",
+    "06-expanded.png",
+    "06b-image.png",
+    "07-restored.png",
+    "08-all.png",
+    "09-anomaly-mailbox.png",
+    "11-anomaly.png",
+    "12-hex.png",
+    "13-return.png",
 )
-
-POINTER = ((0, 0), (0, 20), (5, 15), (9, 23), (13, 21), (9, 14), (16, 14))
-RING_COLOR = (60, 164, 243)
-PLAYBACK_SPEED = 1.2
-
-
-def shared_palette(screens):
-    width, height = screens[0].size
-    thumb_size = (width // 4, height // 4)
-    samples = Image.new("RGB", (thumb_size[0] * 4, thumb_size[1] * ((len(screens) + 3) // 4)))
-    for index, screen in enumerate(screens):
-        thumb = screen.resize(thumb_size, Image.Resampling.NEAREST)
-        samples.paste(thumb, ((index % 4) * thumb_size[0], (index // 4) * thumb_size[1]))
-    colors = samples.quantize(colors=253).getpalette()[:253 * 3]
-    palette = Image.new("P", (1, 1))
-    palette.putpalette(colors + [255, 255, 255, 24, 28, 34, *RING_COLOR])
-    return palette
+TARGETS = {"search", "attachments", "preview", "expand", "file-info", "restore", "reset", "anomaly-mailbox", "png-length", "hex", "back"}
 
 
 def render(captures, output):
@@ -54,78 +36,25 @@ def render(captures, output):
         raise RuntimeError(f"Unexpected README demo result: {result}")
 
     points = json.loads((captures / "clicks.json").read_text(encoding="utf-8"))
-    if set(points) != {target for _, target, _ in SCENES if target}:
-        raise RuntimeError("Click targets do not match the GIF sequence.")
-    screens = []
-    for name, _, _ in SCENES:
+    if set(points) != TARGETS:
+        raise RuntimeError("Unexpected Classic capture targets.")
+    for target, point in points.items():
+        if not (0 <= point["X"] < 1 and 0 <= point["Y"] < 1):
+            raise RuntimeError(f"Click target outside the capture: {target}")
+    screenshots = {}
+    sizes = set()
+    for name in SCENES:
         with Image.open(captures / name) as raw:
             if raw.width < 1000 or raw.height < 600:
                 raise RuntimeError(f"README capture is too small: {name}")
             screen = raw.convert("RGB")
             screen.thumbnail((1280, 860), Image.Resampling.LANCZOS)
-        screens.append(screen)
-
-    width, height = screens[0].size
-    if any(screen.size != (width, height) for screen in screens):
+            sizes.add(screen.size)
+            if name in ("05-preview.png", "11-anomaly.png"):
+                screenshots[name] = screen
+    if len(sizes) != 1:
         raise RuntimeError("The capture changed size during the demo.")
-    palette = shared_palette(screens)
-    frames, durations = [], []
-    position = (width - 46, 69)
-
-    def frame(screen, duration, ring=None):
-        image = screen.copy()
-        draw = ImageDraw.Draw(image)
-        x, y = position
-        if ring is not None:
-            draw.ellipse((x - ring, y - ring, x + ring, y + ring), outline=RING_COLOR, width=3)
-        draw.polygon([(x + dx, y + dy) for dx, dy in POINTER], fill="white", outline=(24, 28, 34), width=2)
-        frames.append(image.quantize(palette=palette, dither=Image.Dither.NONE))
-        durations.append(round(duration / (10 * PLAYBACK_SPEED)) * 10)
-
-    click_frames = []
-    for index, ((_, target, hold), screen) in enumerate(zip(SCENES, screens)):
-        if target:
-            point = points[target]
-            if not (0 <= point["X"] < 1 and 0 <= point["Y"] < 1):
-                raise RuntimeError(f"Click target outside the capture: {target}")
-            before = screens[index - 1]
-            start = position
-            end = (round(point["X"] * width), round(point["Y"] * height))
-            for step in range(1, 6):
-                ease = step / 5
-                ease = ease ** 2 * (3 - 2 * ease)
-                position = tuple(round(a + (b - a) * ease) for a, b in zip(start, end))
-                frame(before, 50)
-            click_frames.append((len(frames), position))
-            frame(before, 90, ring=9)
-            frame(screen, 90, ring=14)
-        frame(screen, hold)
-
     output.mkdir(parents=True, exist_ok=True)
-    gif = output / "full-app-walkthrough-dark.gif"
-    frames[0].save(gif, save_all=True, append_images=frames[1:],
-                   duration=durations, optimize=True, loop=0)
-    # Verify the click indicator survives GIF encoding and RGB palette conversion.
-    with Image.open(gif) as demo:
-        if demo.n_frames < 40 or demo.size != (width, height):
-            raise RuntimeError("The published GIF lost the pointer movement frames.")
-        # Duplicate state frames can merge during encoding, so check the clicks by time.
-        elapsed = 0
-        click_times = {sum(durations[:index]) + 20: point for index, point in click_frames}
-        for index in range(demo.n_frames):
-            demo.seek(index)
-            end = elapsed + demo.info["duration"]
-            for when, (x, y) in list(click_times.items()):
-                if elapsed <= when < end:
-                    crop = demo.convert("RGB").crop((x - 10, y - 10, x + 11, y + 11))
-                    if RING_COLOR not in crop.getdata():
-                        raise RuntimeError(f"Missing click indicator at {when} ms.")
-                    del click_times[when]
-            elapsed = end
-        if click_times:
-            raise RuntimeError("The published GIF ended before the final click.")
-        print(f"README GIF: {demo.n_frames} frames, {elapsed / 1000:.2f}s, {width}×{height}")
-    screenshots = {name: screen for (name, _, _), screen in zip(SCENES, screens)}
     screenshots["05-preview.png"].save(output / "attachment-preview-dark.png", optimize=True)
     screenshots["11-anomaly.png"].save(output / "anomaly-evidence-dark.png", optimize=True)
 
@@ -161,7 +90,7 @@ def main():
         render(captures, args.output.resolve())
         if args.frames_output is not None:
             args.frames_output.mkdir(parents=True, exist_ok=True)
-            for name, _, _ in SCENES:
+            for name in SCENES:
                 with Image.open(captures / name) as scene:
                     scene.save(args.frames_output / name, optimize=True)
 

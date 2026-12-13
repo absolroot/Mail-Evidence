@@ -14,3 +14,24 @@
 /third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/*.dll
 /third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/libewf_python-*/
 /third_party/ntfs-tracer/modules/EvidenceImage/Logical/Native/zlib-*/
+
+# Local build outputs, diagnostic logs and credentials
+**/.vs/
+**/.pytest_cache/
+*.user
+*.suo
+*.pdb
+*.dmp
+*.log
+*.exe
+*.dll
+/Mail-Evidence-*.zip
+/Mail-Evidence-*.zip.partial
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+Thumbs.db
+.DS_Store

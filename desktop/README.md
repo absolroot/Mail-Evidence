@@ -36,6 +36,8 @@ Use Windows x64, Visual Studio C++ Build Tools and the Windows SDK, Rust stable 
 ./desktop/package.ps1 -OutputDirectory artifacts/windows-release
 ```
 
+For public builds, use a checkout, `CARGO_HOME` and `-TargetDir` outside the Windows user profile. Rust and native code can embed build paths in executables. The packaging check warns if it finds the current profile path in a binary.
+
 The package command runs the desktop tests and combines the Classic packages and new executable. Keep the worker files and notices in the same directory. The normal build excludes capture code. For the README, use Python 3.12 and Pillow 11.0.0. The language pages share English recordings from the synthetic fixtures.
 
 ```powershell

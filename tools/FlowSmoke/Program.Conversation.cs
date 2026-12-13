@@ -13,7 +13,7 @@ public static partial class Program
 {
     private static async Task RunConversationHistory(string workspace, string output, string? theme)
     {
-        string folder = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures", "conversation-history");
+        string folder = Path.Combine(workspace, "tests", "fixtures", "conversation-history");
         string[] inputs = Directory.GetFiles(folder, "*.eml").Order(StringComparer.Ordinal).ToArray();
         string marks = Path.Combine(output, "conversation-marks");
         var window = new MainWindow(inputs, marks) { ShowInTaskbar = false };

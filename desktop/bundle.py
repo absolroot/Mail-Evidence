@@ -41,17 +41,37 @@ def notices():
     return "\n\n".join(chunks).encode()
 
 
+def contains_profile(stream, header):
+    profile = str(Path.home()) + "\\"
+    markers = [profile.encode(codec) for codec in ("utf-8", "utf-16-le")]
+    overlap = max(map(len, markers)) - 1
+    data = header
+    while True:
+        if any(marker in data for marker in markers):
+            return True
+        chunk = stream.read(1024 * 1024)
+        if not chunk:
+            return False
+        data = data[-overlap:] + chunk
+
+
 def validate(path, expected):
     with ZipFile(path) as z:
         names = z.namelist()
         if z.testzip() or not expected.issubset(names) or len({n.lower() for n in names}) != len(names):
             raise ValueError(f"Invalid ZIP or incomplete package: {path.name}")
         for name in names:
-            if name.endswith((".pdb", ".tmp")) or ".." in Path(name).parts or Path(name).is_absolute():
+            entry = Path(name)
+            if (entry.suffix.lower() in {".pdb", ".tmp", ".log", ".dmp", ".pyc", ".bak", ".pfx", ".key"}
+                    or entry.name.lower() in {".env", "thumbs.db", ".ds_store"}
+                    or ".." in entry.parts or entry.is_absolute()):
                 raise ValueError(name)
             if name.endswith(".exe") or name == "NtfsTracer.libewf.dll":
                 with z.open(name) as stream:
                     header = stream.read(4096)
+                    if contains_profile(stream, header):
+                        print(f"Warning: {name} embeds a Windows user profile path. "
+                              "Rebuild from a neutral checkout, Cargo home and target directory.", file=sys.stderr)
                 offset = struct.unpack_from("<I", header, 60)[0]
                 machine = struct.unpack_from("<H", header, offset + 4)[0]
                 if machine != (0x14C if "Windows-x86" in path.name else 0x8664):

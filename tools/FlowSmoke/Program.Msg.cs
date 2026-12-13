@@ -15,11 +15,11 @@ public static partial class Program
 {
     private static async Task RunMsg(string workspace, string output, string? theme)
     {
-        var inputsDirectory = Path.Combine(workspace, "Mail-Viewer-Research", "evidence", "followup", "inputs");
+        var inputsDirectory = Path.Combine(workspace, "tests", "fixtures", "external");
         var mail = Path.Combine(inputsDirectory, "tika-test-outlook.msg");
         var attachments = Path.Combine(inputsDirectory, "poi-attachment-msg-pdf.msg");
         var originalHashes = new[] { mail, attachments }.ToDictionary(path => path, Hash);
-        var oraclePath = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures", "msg-oracle.json");
+        var oraclePath = Path.Combine(workspace, "tests", "fixtures", "msg-oracle.json");
         using var oracle = JsonDocument.Parse(File.ReadAllBytes(oraclePath));
         var ansiOracle = oracle.RootElement.GetProperty("tikaAnsi").GetProperty("header");
         var poiOracle = oracle.RootElement.GetProperty("poiUnicode");

@@ -38,8 +38,8 @@ public static partial class Program
             Related evidence fields verification.
             """.ReplaceLineEndings("\r\n"));
 
-        var msg = Path.Combine(workspace, "Mail-Viewer-Research", "evidence", "followup", "inputs", "poi-attachment-msg-pdf.msg");
-        var ost = Path.Combine(workspace, "Mail-Viewer", "tests", "fixtures", "ost", "pstextractortest.ost");
+        var msg = Path.Combine(workspace, "tests", "fixtures", "external", "poi-attachment-msg-pdf.msg");
+        var ost = Path.Combine(workspace, "tests", "fixtures", "ost", "pstextractortest.ost");
         string[] paths = [first, second, msg, ost];
         string[] hashes = paths.Select(Hash).ToArray();
         var window = new MainWindow(paths) { ShowInTaskbar = false, Width = 1170, Height = 730 };
