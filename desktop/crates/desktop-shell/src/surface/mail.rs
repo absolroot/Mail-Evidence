@@ -336,6 +336,9 @@ impl Desktop {
             {
                 info = info.child(bold(tr("기준 메일", "Reference mail"), 12., p.accent));
             }
+            if m.pinned {
+                info = info.child(icon("pin", p.accent));
+            }
             if m.bookmarked {
                 info = info.child(icon("bookmark-check", p.accent));
             }
@@ -445,6 +448,24 @@ impl Desktop {
                     .gap(px(10.))
                     .child(bold(&m.name, 20., p.ink).flex_1())
                     .when(!scoped, |s| {
+                        let pin = if m.pinned {
+                            tr("상단 고정 해제", "Unpin message")
+                        } else {
+                            tr("상단에 고정", "Pin message")
+                        };
+                        let s = s.child(
+                            p.button(
+                                if m.pinned { "pin-off" } else { "pin" },
+                                "",
+                                m.pinned,
+                                Cmd::Run(Op::Pin),
+                                cx,
+                            )
+                            .aria_label(pin)
+                            .tooltip(move |w, cx| {
+                                gpui_kit::component::tooltip::Tooltip::new(pin).build(w, cx)
+                            }),
+                        );
                         let mark = if m.bookmarked {
                             tr("북마크 해제", "Remove bookmark")
                         } else {

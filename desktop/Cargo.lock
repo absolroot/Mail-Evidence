@@ -1474,7 +1474,7 @@ dependencies = [
 
 [[package]]
 name = "desktop-shell"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2023,11 +2023,11 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "forensic-locale"
-version = "1.8.0"
+version = "1.8.1"
 
 [[package]]
 name = "forensic-ui"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "forensic-locale",
  "gpui-kit",
@@ -4329,7 +4329,7 @@ checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
 name = "mail-desktop"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "desktop-shell",
  "embed-resource",
@@ -7754,7 +7754,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "view-logic"
-version = "1.8.0"
+version = "1.8.1"
 dependencies = [
  "anyhow",
  "chrono",

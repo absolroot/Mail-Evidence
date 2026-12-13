@@ -23,7 +23,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 ライセンス"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-compact.zip">Windows x64 軽量版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-standalone.zip">Windows x64 ランタイム同梱版</a> · <a href="docs/rust-mail-cli.md">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.1/Mail-Evidence-v1.8.1-win-x64-compact.zip">Windows x64 軽量版</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.1/Mail-Evidence-v1.8.1-win-x64-standalone.zip">Windows x64 ランタイム同梱版</a> · <a href="docs/rust-mail-cli.md">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#使い方">使い方</a> · <a href="#調査機能">調査機能</a> · <a href="#対応形式">対応形式</a></p>
 

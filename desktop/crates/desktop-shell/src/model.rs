@@ -23,6 +23,7 @@ pub enum Action {
     Html(Option<usize>),
     ObservationPage(usize),
     Bookmark,
+    Pin,
     ExportResults(PathBuf, &'static str),
     Parent,
     Activity(usize, usize),
@@ -434,6 +435,34 @@ impl View {
                         m.export_results(&self.query, self.count(), format, &folder)?
                     },
                 );
+            }
+            Action::Pin => {
+                let Session::Mail(m) = session else {
+                    anyhow::bail!(tr("메일 자료가 필요합니다.", "Mail source required."))
+                };
+                ensure!(
+                    self.parent.is_none(),
+                    tr(
+                        "기본 메일 목록에서 고정하세요.",
+                        "Pin from the main message list."
+                    )
+                );
+                let message = self
+                    .message()
+                    .context(tr("메일을 선택하세요.", "Select a message."))?;
+                m.pin(message, !message.pinned)?;
+                let page = m.anchored(&self.query, Some(&message.id))?;
+                let index = page
+                    .rows
+                    .iter()
+                    .position(|row| row.id == message.id)
+                    .context(tr("메일을 선택하세요.", "Select a message."))?;
+                self.query.start = page.start;
+                self.selected = Some(index);
+                self.messages = Some(Arc::new(page));
+                if self.tab == Tab::Conversation {
+                    self.thread = Some(Arc::new(m.conversation(self.message().unwrap())?));
+                }
             }
             Action::Bookmark => {
                 let Session::Mail(m) = session else {

@@ -367,7 +367,9 @@ impl Desktop {
                 self.previous_details = Some(std::mem::take(&mut self.details));
             }
             Some(Op::Back) => self.details = self.previous_details.take().unwrap_or_default(),
-            Some(Op::Save(..) | Op::ExportResults(..) | Op::CompareField(_) | Op::Bookmark) => {}
+            Some(
+                Op::Save(..) | Op::ExportResults(..) | Op::CompareField(_) | Op::Bookmark | Op::Pin,
+            ) => {}
             _ => {
                 self.details = ScrollHandle::new();
                 if case.view.return_to.is_none() {
@@ -533,7 +535,7 @@ impl Desktop {
                         if !matches!(op, Some(Op::Parent)) {
                             w.focus(&this.focus, cx);
                         }
-                        if matches!(op, Some(Op::Select(_) | Op::Query(_)))
+                        if matches!(op, Some(Op::Select(_) | Op::Query(_) | Op::Pin))
                             && let Some(i) = this.view().selected
                         {
                             this.list.scroll_to_item(i);

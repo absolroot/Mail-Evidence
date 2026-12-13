@@ -93,10 +93,12 @@ try
                         field = i.Field?.ToString(), can_open = i.RecordId != null && linked.Contains(i.RecordId)
                     }));
                     break;
+                case "pin":
                 case "bookmark":
                     var item = session.GetRecord(request.Id);
-                    marks.Set(item.Id, pinned: false, enabled: request.Enabled);
-                    Send(marks.IsBookmarked(item.Id));
+                    bool pin = request.Op == "pin";
+                    marks.Set(item.Id, pinned: pin, enabled: request.Enabled);
+                    Send(pin ? marks.IsPinned(item.Id) : marks.IsBookmarked(item.Id));
                     break;
                 case "batch":
                 case "search":
@@ -130,6 +132,8 @@ try
                         "name-" => rows.OrderByDescending(m => m.Subject, StringComparer.OrdinalIgnoreCase),
                         _ => rows
                     };
+                    // Apply the same stable ordering to pagination, selection anchors and exports.
+                    if (marks.HasPins) rows = rows.OrderByDescending(m => marks.IsPinned(m.Id));
                     if (request.Op == "batch")
                     {
                         var format = request.Format switch
@@ -316,6 +320,7 @@ static long? CandidateLength(string path)
 object Describe(MailRecord m) => new
 {
     bookmarked = marks.IsBookmarked(m.Id),
+    pinned = marks.IsPinned(m.Id),
     m.Id, source = m.SourceId, name = m.Subject, sender = m.From, date = m.Date?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss"),
     count = m.Attachments.Count, format = m.Format.ToString(), m.CanReadMessage,
     original = m.Format is MailFormat.Mbox or MailFormat.Eml && m.ContainerMessage == null ? (ByteRange?)m.MessageRange :

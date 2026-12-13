@@ -245,6 +245,7 @@ pub struct MailFolder {
 #[derive(Clone, Debug, Deserialize)]
 pub struct Message {
     pub bookmarked: bool,
+    pub pinned: bool,
     pub id: String,
     pub source: String,
     pub name: String,
@@ -707,6 +708,17 @@ impl Mail {
         start: usize,
     ) -> Result<Vec<crate::ReadProblem>> {
         self.pipe.json(json!({"op":"problems","source":self.info.sources[index].id,"start":start,"limit":crate::PROBLEM_PAGE}),&Cancel::default())
+    }
+    pub fn pin(&mut self, msg: &Message, enabled: bool) -> Result<()> {
+        let marked: bool = self.pipe.json(
+            json!({"op":"pin","id":msg.id,"enabled":enabled}),
+            &Cancel::default(),
+        )?;
+        ensure!(
+            marked == enabled,
+            tr("고정 상태를 저장하지 못했습니다.", "Could not save pin.")
+        );
+        Ok(())
     }
     pub fn bookmark(&mut self, msg: &Message, enabled: bool) -> Result<()> {
         let marked: bool = self.pipe.json(

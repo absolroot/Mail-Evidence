@@ -320,6 +320,16 @@ impl Desktop {
                     && let Some(m) = message
                 {
                     entries.push(Entry::new(
+                        if m.pinned {
+                            tr("상단 고정 해제", "Unpin message")
+                        } else {
+                            tr("상단에 고정", "Pin message")
+                        },
+                        if m.pinned { "pin-off" } else { "pin" },
+                        "",
+                        Cmd::Run(Op::Pin),
+                    ));
+                    entries.push(Entry::new(
                         if m.bookmarked {
                             tr("북마크 해제", "Remove bookmark")
                         } else {

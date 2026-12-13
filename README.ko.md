@@ -23,7 +23,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/absolroot/Mail-Evidence?color=blue" alt="Apache 2.0 라이선스"></a>
 </p>
 
-<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-compact.zip">Windows x64 경량판</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.0/Mail-Evidence-v1.8.0-win-x64-standalone.zip">Windows x64 런타임 포함판</a> · <a href="docs/rust-mail-cli.md">Rust CLI 0.4.0</a></p>
+<p align="center"><a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.1/Mail-Evidence-v1.8.1-win-x64-compact.zip">Windows x64 경량판</a> · <a href="https://github.com/absolroot/Mail-Evidence/releases/download/v1.8.1/Mail-Evidence-v1.8.1-win-x64-standalone.zip">Windows x64 런타임 포함판</a> · <a href="docs/rust-mail-cli.md">Rust CLI 0.4.0</a></p>
 
 <p align="center"><a href="#시작하기">시작하기</a> · <a href="#조사-기능">조사 기능</a> · <a href="#어떤-자료를-열-수-있나요">지원 형식</a></p>
 

@@ -20,6 +20,7 @@ internal sealed class MailboxMarks
 
     public IReadOnlySet<string> Bookmarks => _bookmarks;
     public bool IsBookmarked(string id) => _bookmarks.Contains(id);
+    public bool HasPins => _pins.Count != 0;
     public bool IsPinned(string id) => _pins.Contains(id);
     public bool IsViewed(string id) => _viewed.Contains(id);
 
